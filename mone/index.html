@@ -1,0 +1,196 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>המונה האדום · סדר בעסק</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bellefair&family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* layout: hero line, then two "screens" side by side (WhatsApp weekly counter + monthly "who costs you" report), then a short how-it-works + contact */
+:root{--cream:#F8F2E7;--paper:#FFFDF8;--gold:#B8913A;--gold2:#E6C87A;--goldD:#8C6A22;--ink:#3E2C1C;--soft:#7A6347;--line:#E6D7B8;--red:#C2362B;--red2:#F6DCD7;--green:#2F6B45;--green2:#DCEFE2;--amber:#A86A12;--amber2:#F8E7C6;--wa:#EFE7DC}
+*{box-sizing:border-box;margin:0}
+body{font-family:Heebo,Arial,sans-serif;background:radial-gradient(120% 70% at 50% 0%,#FFFDF8,#F8F2E7 55%,#EFE2C8);color:var(--ink);line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+.top .bsd{color:var(--goldD);font-weight:600}
+.demo{background:#fff;border:1px dashed var(--gold);border-radius:20px;padding:3px 12px}
+.hero{text-align:center;margin:26px auto 30px;max-width:720px}
+.tag{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:14px;border-radius:30px;padding:4px 16px}
+h1{font-family:Bellefair,serif;font-weight:400;font-size:clamp(40px,7vw,68px);line-height:1.02;margin-top:14px;text-wrap:balance}
+h1 span{color:var(--red)}
+.hero p{font-size:19px;font-weight:300;color:var(--soft);margin-top:12px}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr;justify-items:center}}
+.cap{font-family:Bellefair,serif;font-size:24px;margin-bottom:10px;text-align:center}
+.cap small{display:block;font-family:Heebo;font-size:13px;color:var(--soft)}
+/* phone */
+.grid>div{min-width:0;max-width:100%}
+.phone{width:min(380px,100%);background:#1F1A14;border-radius:44px;padding:12px;box-shadow:0 30px 70px rgba(62,44,28,.3)}
+.scr{background:var(--wa);border-radius:34px;overflow:hidden;height:740px;display:flex;flex-direction:column}
+.bar{background:#1F1A14;color:#F3EADA;display:flex;align-items:center;gap:10px;padding:14px 16px 12px}
+.av{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--gold2),var(--goldD));display:grid;place-items:center;font-family:Bellefair;font-size:20px;color:#2A1F12;flex:none}
+.bar b{display:block;font-size:15px}.bar small{font-size:12px;color:#C9B591}
+.chat{flex:1;overflow-y:auto;padding:14px 12px 18px;display:flex;flex-direction:column;gap:8px}
+.day{align-self:center;background:#fff;border-radius:8px;font-size:12px;color:var(--soft);padding:3px 10px}
+.msg{background:#fff;border-radius:4px 14px 14px 14px;padding:12px 14px;max-width:94%;align-self:flex-start;box-shadow:0 1px 1px rgba(0,0,0,.08);font-size:14.5px}
+.msg.me{align-self:flex-end;background:#DCF3D0;border-radius:14px 4px 14px 14px}
+.big{background:var(--red2);border-radius:12px;padding:12px;text-align:center;margin:8px 0}
+.big small{display:block;font-size:13px;color:var(--red);font-weight:700}
+.big .n{font-size:44px;font-weight:800;color:var(--red);line-height:1.1;font-variant-numeric:tabular-nums}
+.big em{font-style:normal;font-size:11.5px;color:var(--soft)}
+.row{border-top:1px solid #EFE6D6;padding:9px 0;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.row b{font-size:14px}.row span{font-size:12.5px;color:var(--soft);grid-column:1}
+.row .amt{grid-row:1;grid-column:2;color:var(--red);font-weight:800;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row button{grid-column:2;grid-row:2;border:0;background:var(--ink);color:#fff;border-radius:20px;font:inherit;font-size:12.5px;font-weight:700;padding:4px 12px;cursor:pointer}
+.row button.done{background:var(--green)}
+.row button:focus-visible,.tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.draft{font-size:13.5px;background:#FFFBF2;border:1px dashed var(--gold);border-radius:10px;padding:8px 10px;margin-top:6px}
+.draft .go{display:inline-block;margin-top:6px;background:var(--gold);color:#2A1F12;border-radius:20px;padding:3px 12px;font-weight:700;font-size:12.5px}
+.back{background:var(--green2);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13.5px;color:var(--green)}
+.back b{font-size:20px}
+.t{font-size:10.5px;color:#9A8B74;text-align:left;margin-top:4px}
+/* report */
+.report{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(62,44,28,.12);width:100%;min-width:0}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--gold);padding-bottom:10px}
+.rhead h2{font-family:Bellefair,serif;font-weight:400;font-size:30px}
+.rhead span{font-size:13px;color:var(--soft)}
+.tabs{display:flex;gap:6px;margin:14px 0 6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:6px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+@media(max-width:520px){.kpis{grid-template-columns:1fr}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi small{display:block;font-size:12px;color:var(--soft)}
+.kpi b{font-size:24px;font-variant-numeric:tabular-nums}
+.kpi.red b{color:var(--red)}.kpi.green b{color:var(--green)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;min-width:520px}
+th{text-align:right;font-size:12px;color:var(--soft);font-weight:500;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid #F0E6D2;vertical-align:middle}
+.who b{display:block}.who span{font-size:12px;color:var(--soft)}
+.meter{height:8px;background:#F0E6D2;border-radius:6px;overflow:hidden;min-width:70px}
+.meter i{display:block;height:100%;background:var(--green)}
+.meter i.mid{background:var(--gold)}.meter i.low{background:var(--red)}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--green2);color:var(--green)}.pill.mid{background:var(--amber2);color:var(--amber)}.pill.bad{background:var(--red2);color:var(--red)}
+tr.flag td{background:#FDF3F1}
+.insight{margin-top:14px;background:#fff;border-right:4px solid var(--red);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.insight b{color:var(--red)}
+.insight .do{margin-top:6px;color:var(--green);font-weight:600}
+.note{font-size:12px;color:var(--soft);margin-top:10px}
+/* how */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:36px}
+@media(max-width:760px){.how{grid-template-columns:1fr}}
+.how div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.how b{font-family:Bellefair,serif;font-size:22px;font-weight:400;display:block;margin-bottom:4px}
+.how p{font-size:14.5px;color:var(--soft)}
+.end{text-align:center;margin-top:34px}
+.end h3{font-family:Bellefair,serif;font-weight:400;font-size:clamp(28px,5vw,40px);text-wrap:balance}
+.end p{color:var(--soft);margin-top:6px}
+.contact{display:inline-flex;gap:10px;align-items:center;margin-top:14px;background:var(--ink);color:#fff;border-radius:30px;padding:10px 22px;font-size:18px;font-weight:700;direction:ltr}
+.sig{margin-top:18px;font-family:Bellefair,serif;font-size:22px;color:var(--goldD)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div class="wrap">
+ <div class="top"><span class="bsd">בס״ד · סדר בעסק</span><span class="demo">הדמיה · קליניקה לדוגמה · כל השמות והמספרים בדויים</span></div>
+
+ <section class="hero">
+  <span class="tag">המונה האדום</span>
+  <h1>כמה כסף <span>הלך לך</span> החודש?</h1>
+  <p>מספר אחד בשקלים, כל שבוע בוואטסאפ, עם לחיצה שמחזירה אותו. ופעם בחודש: איפה בדיוק הכסף נשפך, ואיזה לקוח ואיזה עובד הכי פחות משתלמים לך.</p>
+ </section>
+
+ <div class="grid">
+  <div>
+   <div class="cap">כל יום ראשון בוואטסאפ<small>"השבוע הלך לך" · לחצו "להחזיר" כדי לראות מה קורה</small></div>
+   <div class="phone"><div class="scr">
+    <div class="bar"><div class="av">ס</div><div><b>סדר בעסק · המונה האדום</b><small>מקוון</small></div></div>
+    <div class="chat" id="chat">
+     <div class="day">יום ראשון</div>
+     <div class="msg">
+      בוקר טוב נועה ☕<br>הנה המונה של השבוע שעבר בקליניקה:
+      <div class="big"><small>השבוע הלך לך</small><div class="n" id="num">0 ₪</div><em>הערכה זהירה, לפי היומן והטבלאות שלך</em></div>
+      <div class="row"><b>3 פניות בלי מענה תוך שעה</b><span class="amt">1,350 ₪</span><span>שאלו על טיפול ראשון · ענו להן רק למחרת</span><button data-d="d1">להחזיר</button></div>
+      <div class="draft" id="d1" hidden>"היי רחל, סליחה על העיכוב 🙏 יש לי מחר ב-11:00 או ביום רביעי ב-16:00. מה נוח לך?"<br><span class="go">✓ מוכן לאישור שלך</span></div>
+      <div class="row"><b>2 לקוחות קבועות שלא חזרו</b><span class="amt">1,120 ₪</span><span>מגיעות כל 3 שבועות, ועברו 6</span><button data-d="d2">להחזיר</button></div>
+      <div class="draft" id="d2" hidden>"מיכל, התגעגענו 🌸 שמרתי לך מקום ביום חמישי. רוצה?"<br><span class="go">✓ מוכן לאישור שלך</span></div>
+      <div class="row"><b>2 חשבונות שלא נגבו</b><span class="amt">1,650 ₪</span><span>באיחור של 9 ו-14 ימים</span><button data-d="d3">להחזיר</button></div>
+      <div class="draft" id="d3" hidden>"שלום, תזכורת קטנה לגבי החשבון של חודש נובמבר. אם משהו לא מסתדר, אני כאן."<br><span class="go">✓ מוכן לאישור שלך</span></div>
+      <div class="row"><b>3 תורים שבוטלו ונשארו ריקים</b><span class="amt">1,050 ₪</span><span>כולם אצל מירב · רביעי וחמישי</span><button data-d="d4">להחזיר</button></div>
+      <div class="draft" id="d4" hidden>"התפנה מקום ביום רביעי ב-14:00. מי שרוצה, כתבו לי 🙂" (לרשימת ההמתנה)<br><span class="go">✓ מוכן לאישור שלך</span></div>
+      <div class="back">ובשבוע שעבר <b>החזרנו לך 2,300 ₪</b> מתוך מה שהלך ✓</div>
+      <div class="t">08:00</div>
+     </div>
+     <div class="msg me">מושלם, תחזירו הכל 🙏<div class="t">08:04 ✓✓</div></div>
+    </div>
+   </div></div>
+  </div>
+
+  <div class="report">
+   <div class="rhead"><h2>איפה הכסף נשפך</h2><span>דוח חודשי · 3 החודשים האחרונים · קליניקה לדוגמה</span></div>
+   <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="staff" id="tab-staff">עובדים</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="clients" id="tab-clients">לקוחות</button>
+   </div>
+
+   <div id="p-staff">
+    <div class="kpis">
+     <div class="kpi red"><small>הלך החודש (הערכה)</small><b>14,860 ₪</b></div>
+     <div class="kpi green"><small>הוחזר החודש</small><b>8,120 ₪</b></div>
+     <div class="kpi"><small>כל שקל שכר מחזיר בממוצע</small><b>2.6 ₪</b></div>
+    </div>
+    <div class="tbl"><table>
+     <thead><tr><th>עובדת</th><th>שכר לחודש</th><th>הכנסה שהביאה</th><th>כל שקל שכר מחזיר</th><th>שעות עם לקוחות</th><th></th></tr></thead>
+     <tbody>
+      <tr><td class="who"><b>אורית</b><span>מטפלת · 5 ימים</span></td><td>8,200 ₪</td><td>27,900 ₪</td><td><b>3.4 ₪</b></td><td><div class="meter"><i style="width:82%"></i></div>82%</td><td><span class="pill ok">משתלמת מאוד</span></td></tr>
+      <tr><td class="who"><b>דינה</b><span>מטפלת · 4 ימים</span></td><td>6,900 ₪</td><td>17,250 ₪</td><td><b>2.5 ₪</b></td><td><div class="meter"><i class="mid" style="width:66%"></i></div>66%</td><td><span class="pill mid">תקין</span></td></tr>
+      <tr class="flag"><td class="who"><b>מירב</b><span>מטפלת · 4 ימים</span></td><td>6,900 ₪</td><td>9,650 ₪</td><td><b>1.4 ₪</b></td><td><div class="meter"><i class="low" style="width:41%"></i></div>41%</td><td><span class="pill bad">הכי פחות משתלמת</span></td></tr>
+     </tbody>
+    </table></div>
+    <div class="insight"><b>למה מירב בתחתית?</b> זה לא בהכרח בגללה. 11 תורים שלה בוטלו בחודש ולא מולאו, ויש לה חלונות ריקים קבועים בין 12:00 ל-15:00.
+     <div class="do">✓ מה עושים: לחבר את רשימת ההמתנה לתורים שלה, ולהעביר את החלון של הצהריים לשיחות מעקב. הפוטנציאל: בערך 4,200 ₪ בחודש.</div></div>
+   </div>
+
+   <div id="p-clients" hidden>
+    <div class="kpis">
+     <div class="kpi"><small>הכנסה ממוצעת לשעת טיפול</small><b>310 ₪</b></div>
+     <div class="kpi red"><small>חוב פתוח</small><b>4,380 ₪</b></div>
+     <div class="kpi"><small>איחור ממוצע בתשלום</small><b>6 ימים</b></div>
+    </div>
+    <div class="tbl"><table>
+     <thead><tr><th>לקוח</th><th>הכנסה לשעה</th><th>מול הממוצע</th><th>איחור ממוצע</th><th>חוב פתוח</th><th></th></tr></thead>
+     <tbody>
+      <tr><td class="who"><b>משפחת לוי</b><span>טיפול שבועי</span></td><td>360 ₪</td><td>+16%</td><td>0 ימים</td><td>0 ₪</td><td><span class="pill ok">לקוח מעולה</span></td></tr>
+      <tr><td class="who"><b>חברת אור ייעוץ</b><span>חבילה חודשית לעובדים</span></td><td>295 ₪</td><td>−5%</td><td>4 ימים</td><td>1,180 ₪</td><td><span class="pill mid">תקין</span></td></tr>
+      <tr class="flag"><td class="who"><b>ש. כהן</b><span>מגיע פעמיים בחודש</span></td><td>190 ₪</td><td>−39%</td><td>23 ימים</td><td>3,200 ₪</td><td><span class="pill bad">הכי פחות משתלם</span></td></tr>
+     </tbody>
+    </table></div>
+    <div class="insight"><b>למה ש. כהן בתחתית?</b> הוא מקבל עדיין מחיר ישן משנה שעברה, מאחר בתשלום בכמעט 3 שבועות, ויש לו חוב פתוח של 3,200 ₪.
+     <div class="do">✓ מה עושים: הודעת גבייה מנומסת (מוכנה), ועדכון מחיר מהחודש הבא.</div></div>
+   </div>
+   <p class="note">הסכומים הם הערכה זהירה, לפי היומן, הטבלאות ושעות העבודה שכבר קיימים בעסק. בעלת העסק לא נכללת בהשוואה.</p>
+  </div>
+ </div>
+
+ <div class="how">
+  <div><b>בלי אפליקציה חדשה</b><p>המונה עובד על היומן והטבלאות שכבר יש לך. לא צריך ללמוד תוכנה ולא להחליף שום דבר.</p></div>
+  <div><b>מספר אחד, כל שבוע</b><p>פניות שלא נענו, לקוחות שנעלמו, חשבונות פתוחים ותורים ריקים, הכל במספר אחד בשקלים.</p></div>
+  <div><b>בן אדם שמחזיר את הכסף</b><p>לוחצים "להחזיר", ואני מכינה את ההודעה, התזכורת או הגבייה. שום דבר לא יוצא בלי האישור שלך.</p></div>
+ </div>
+
+ <div class="end">
+  <h3>רוצים לדעת כמה כסף הלך לכם החודש?</h3>
+  <p>בשיחה של 10 דקות אראה לך איך זה ייראה אצלך, עם המספרים של העסק שלך.</p>
+  <div class="contact">054-8499973</div>
+  <div class="sig">מיטל עסיסי · סדר בעסק · משרד אנושי, מערכת חכמה</div>
+ </div>
+</div>
+<script>
+(function(){
+ var target=5170,el=document.getElementById('num');
+ var fmt=function(n){return n.toLocaleString('he-IL')+' ₪'};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmt(target)}
+ else{var t0=null;var tick=function(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/1600);el.textContent=fmt(Math.round(target*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(tick)};setTimeout(function(){requestAnimationFrame(tick)},400)}
+ document.getElementById('chat').addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(!b)return;document.getElementById(b.dataset.d).hidden=false;b.textContent='✓ מוכן';b.classList.add('done')});
+ document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){var k=t.dataset.tab;document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected',x===t?'true':'false')});document.getElementById('p-staff').hidden=k!=='staff';document.getElementById('p-clients').hidden=k!=='clients'})});
+})();
+</script>
+</body></html>
