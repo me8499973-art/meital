@@ -162,6 +162,8 @@ footer a{color:#B8A07A;text-decoration:none}
 .js .rv{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
 .js .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}}
+/* לצילום מסך מלא של הדף (?shot): הכל גלוי, והכותרת בגובה של טלפון */
+.shot .rv{opacity:1!important;transform:none!important}.shot .hero{min-height:860px}
 @media (min-width:760px){
   section{padding:110px 0}
   .doors{grid-template-columns:1fr 1fr}
@@ -176,8 +178,9 @@ footer a{color:#B8A07A;text-decoration:none}
 </style>
 </head>
 <body>
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');if(location.search.indexOf('shot')>-1)document.documentElement.classList.add('shot')</script>
 
+<a class="promo" href="https://wa.me/972548499973?text=%D7%97%D7%A0%D7%95%D7%9B%D7%94" onclick="track('באנר-חנוכה')">🕯️ מבצע חנוכה: <b>20% על כל השירותים</b> עד סוף חנוכה · שלחו לי ״חנוכה״ ←</a>
 <header class="bar" id="bar"><div class="wrap">
   <a class="brand" href="#top"><img src="a/seal.png" alt=""><span>סדר בעסק</span></a>
   <div class="side"><span class="bsd">בס״ד</span><a class="talk" href="https://wa.me/972548499973?text=%D7%94%D7%99%D7%99%20%D7%9E%D7%99%D7%98%D7%9C%2C%20%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%9E%D7%94%D7%90%D7%AA%D7%A8%20%F0%9F%99%82" onclick="track('אתר-וואטסאפ-עליון')">לדבר איתי</a></div>
@@ -186,6 +189,7 @@ footer a{color:#B8A07A;text-decoration:none}
 <!-- HERO -->
 <section class="hero dark" id="top">
   <div class="bg"></div>
+  <video class="bgv" src="a/hero-loop.mp4" poster="a/c-morning.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
   <div class="in wrap">
     <div class="k">סדר בעסק · מיטל עסיסי</div>
     <h1>סרטונים שעוצרים את הגלילה.<br><span class="gold-text">ומישהי שמחזיקה לך את המשרד.</span></h1>
@@ -198,6 +202,34 @@ footer a{color:#B8A07A;text-decoration:none}
   </div>
 </section>
 
+<!-- STORY -->
+<section class="story dark" id="story">
+  <div class="wrap sgrid">
+    <div class="rv stx">
+      <span class="eyebrow">הסיפור שלי</span>
+      <h2>ככה התחיל<br><span class="gold-text">סדר בעסק</span></h2>
+      <p class="lead">יציאה בחמש בבוקר, ילדים שכבר ישנים כשחוזרים, ולילה אחד במטבח שבו הכל השתנה. דקה וחצי, במילים שלי.</p>
+      <p class="lead" style="color:var(--gold-l)">בניתי לעצמי סדר, שמאפשר לי להיות שם בשבילם. עכשיו אני בונה אותו בשבילך.</p>
+    </div>
+    <a class="sphone rv" href="a/v123.mp4" data-v="a/v123.mp4" onclick="track('סרט-הסיפור')"><img src="a/v123.jpg" alt="הסיפור שלי, סרט אנימציה" loading="lazy"><span class="play">▶</span><span class="lbl">לצפייה בסרט, עם סאונד</span></a>
+  </div>
+</section>
+<style>
+.promo{display:block;position:relative;z-index:30;text-align:center;text-decoration:none;font-size:15px;color:#1F1A14;background:linear-gradient(100deg,#B8913A,#F1DC9C 50%,#C9A24A);padding:8px 14px;font-weight:400}
+.promo b{font-weight:600}
+.hero .bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6;filter:saturate(.9)}
+.hero:has(.bgv) .bg{display:none}
+.story{background:var(--night);padding:clamp(60px,9vw,100px) 0}
+.sgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+@media (max-width:820px){.sgrid{grid-template-columns:1fr;text-align:center;gap:30px}}
+.story h2{font-family:Bellefair,serif;font-weight:400;font-size:clamp(36px,6vw,58px);line-height:1.08;margin:8px 0 14px;color:#F7EEDC}
+.story .lead{color:#E2D3B6}
+.sphone{position:relative;justify-self:center;display:block;width:min(320px,74vw);aspect-ratio:9/16;border-radius:34px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 8px #241D15,0 0 0 9px rgba(230,200,122,.5);text-decoration:none}
+.sphone img{width:100%;height:100%;object-fit:cover;display:block}
+.sphone .play{position:absolute;inset:0;margin:auto;width:78px;height:78px;border-radius:50%;background:rgba(248,242,231,.94);color:#3E2C1C;display:grid;place-items:center;font-size:28px;padding-left:6px}
+.sphone .lbl{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#F7EEDC;font-size:14px;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+</style>
+
 <!-- VIDEOS -->
 <section class="vids dark" id="work">
   <div class="wrap center">
@@ -207,7 +239,7 @@ footer a{color:#B8A07A;text-decoration:none}
     <div class="reel">
       <a class="rv" href="a/v97.mp4" data-v="a/v97.mp4"><img src="a/v97.jpg" alt="" loading="lazy"><span class="play">▶</span><span class="cap"><b>תכירו</b>סרטון פתיחה עם דמויות קבועות</span></a>
       <a class="rv" href="a/v100.mp4" data-v="a/v100.mp4"><img src="a/v100.jpg" alt="" loading="lazy"><span class="play">▶</span><span class="cap"><b>יוסף בחופשה</b>הומור לבעלי עסקים</span></a>
-      <a class="rv" href="a/v89.mp4" data-v="a/v89.mp4"><img src="a/v89.jpg" alt="" loading="lazy"><span class="play">▶</span><span class="cap"><b>נרות לחנוכה</b>סרטון מבצע לעסק</span></a>
+      <a class="rv" href="a/v124.mp4" data-v="a/v124.mp4"><img src="a/v124.jpg" alt="" loading="lazy"><span class="play">▶</span><span class="cap"><b>8 נרות</b>סרטון מבצע עם מסכים אמיתיים</span></a>
       <a class="rv" href="a/v59.mp4" data-v="a/v59.mp4"><img src="a/v59.jpg" alt="" loading="lazy"><span class="play">▶</span><span class="cap"><b>הפתק שנפל</b>סיפור קצר לסטטוס</span></a>
     </div>
     <a class="allw rv" href="../tik/" onclick="track('תיק-עבודות')">לכל העבודות: סיורי קניות, סרטים עם דמות, ילדים ומוצרים ←</a>
