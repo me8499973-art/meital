@@ -198,9 +198,36 @@ footer a{color:#B8A07A;text-decoration:none}
     <div class="doors">
       <a class="door" href="https://wa.me/972548499973?text=%D7%94%D7%99%D7%99%20%D7%9E%D7%99%D7%98%D7%9C%2C%20%D7%90%D7%A0%D7%99%20%D7%A8%D7%95%D7%A6%D7%94%20%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%9C%D7%A2%D7%A1%D7%A7%20%F0%9F%8E%AC" onclick="track('דלת-סרטון')"><span class="ic">🎬</span><span><b>אני צריך סרטון</b><small>מבצע, סטטוס או דמות קבועה לעסק</small></span><span class="go">←</span></a>
       <a class="door" href="https://wa.me/972548499973?text=%D7%94%D7%99%D7%99%20%D7%9E%D7%99%D7%98%D7%9C%2C%20%D7%90%D7%A0%D7%99%20%D7%A6%D7%A8%D7%99%D7%9A%20%D7%9E%D7%99%D7%A9%D7%94%D7%99%20%D7%A9%D7%AA%D7%A2%D7%A9%D7%94%20%D7%9C%D7%99%20%D7%A1%D7%93%D7%A8%20%F0%9F%99%8F" onclick="track('דלת-עוזרת')"><span class="ic">☕</span><span><b>אני צריך שיעשו לי סדר</b><small>מזכירה מרחוק, גבייה וניהול השוטף</small></span><span class="go">←</span></a>
+      <a class="door door-nes" href="#princess" onclick="track('דלת-נסיכה')"><span class="ic">👑</span><span><b>חדש: הבת שלי כנסיכה</b><small>הזמנה מונפשת, מצגת קסומה וכניסה לאולם, מתמונה אחת שלה</small></span><span class="go">←</span></a>
     </div>
   </div>
 </section>
+
+<!-- PRINCESS -->
+<section class="nes-s" id="princess">
+  <a class="wrap nes" href="../nesicha/" onclick="track('בוטיק-נסיכה')">
+    <span class="nes-pic"><img src="../nesicha/a/gate.jpg" alt="ילדה אמיתית שהפכה לנסיכה מונפשת" loading="lazy"></span>
+    <span class="nes-tx">
+      <span class="nes-new">חדש · לבת מצווה ולימי הולדת</span>
+      <b>הבת שלך כנסיכה,<br><span class="gold-text">בהזמנה משלה</span></b>
+      <span class="nes-p">מתמונה אחת שלה: הזמנה מונפשת לוואטסאפ, מצגת קסומה מהתמונות של המשפחה, וסרטון כניסה לאולם.</span>
+      <span class="btn gold">לראות את הנסיכות ←</span>
+    </span>
+  </a>
+</section>
+<style>
+.door-nes{grid-column:1/-1;border-color:var(--gold-l);background:linear-gradient(110deg,rgba(184,145,58,.32),rgba(255,253,248,.08))}
+.nes-s{background:linear-gradient(180deg,var(--cream2),var(--cream));padding:clamp(50px,8vw,90px) 0}
+.nes{display:grid;grid-template-columns:320px 1fr;gap:44px;align-items:center;text-decoration:none}
+.nes-pic{display:block;aspect-ratio:4/5;border-radius:160px 160px 24px 24px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 0 0 8px rgba(184,145,58,.14),0 30px 70px rgba(62,44,28,.22);transition:transform .4s}
+.nes:hover .nes-pic{transform:translateY(-4px)}
+.nes-pic img{width:100%;height:100%;object-fit:cover}
+.nes-tx{display:block}
+.nes-new{display:inline-block;font-size:13.5px;font-weight:500;letter-spacing:.04em;color:#fff;background:linear-gradient(120deg,var(--gold-d),var(--gold) 45%,#D9B65C);border-radius:40px;padding:5px 15px;margin-bottom:14px}
+.nes b{display:block;font-family:Bellefair,serif;font-weight:400;font-size:clamp(38px,6vw,62px);line-height:1.05;margin-bottom:14px;color:var(--brown)}
+.nes-p{display:block;color:var(--muted);font-size:clamp(17px,2.3vw,19px);max-width:540px;margin-bottom:24px}
+@media (max-width:760px){.nes{grid-template-columns:1fr;text-align:center;gap:24px}.nes-pic{width:min(250px,70vw);margin:0 auto}.nes-p{margin-inline:auto}}
+</style>
 
 <!-- STORY -->
 <section class="story dark" id="story">
