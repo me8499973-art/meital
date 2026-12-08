@@ -106,6 +106,11 @@ footer img{width:64px;display:block;margin:0 auto 8px;opacity:.9}
     <div class="step"><i>04</i><b>סאונד</b><span>מוזיקה מקורית בלי זכויות יוצרים, וקריינות בעברית</span></div>
   </div>
 
+  <a href="../nesicha/" style="display:flex;align-items:center;gap:18px;text-decoration:none;margin:36px 0 0;padding:14px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(100deg,rgba(230,200,122,.10),rgba(255,255,255,.02))">
+    <img src="../nesicha/a/gate.jpg" alt="דמות נסיכה מונפשת מתמונה של ילדה" style="width:92px;height:118px;object-fit:cover;border-radius:46px 46px 12px 12px;border:1px solid var(--gold)">
+    <span><b style="display:block;font-family:Bellefair,serif;font-weight:400;font-size:28px;color:var(--g2)">חדש: הזמנה מונפשת לבת מצווה</b><span style="color:var(--soft);font-weight:300;font-size:16px">הבת כנסיכה מתמונה אחת, הזמנה לוואטסאפ, מצגת קסומה וכניסה לאולם ←</span></span>
+  </a>
+
   <div id="secs"></div>
 
   <div class="tools">
@@ -157,6 +162,9 @@ const S = [
   ['לילדים ולשמחות', 'דמויות חמודות, סיפורים קצרים ומוזיקה מקורית. לגנים, לחנויות ולמשפחות.', [
     ['k86','צמר גפן מתוק','סרט אנימציה לילדים','ילדים'],
     ['k85','היום הסיפורים מתעוררים','דובי וארנב, סדרת סיפורים','ילדים'],
+    ['k130','המגדל של דובי','סרט אנימציה קצר לגן','ילדים'],
+    ['k131','סליחה חבר','סיפור על חברות ומחילה','ילדים'],
+    ['k132','ערב שבת של מוישי ומלכי','סרט אנימציה משפחתי','ילדים'],
     ['k25','מרשמלו מטייל','דמות מונפשת בין קינוחים אמיתיים','ילדים'],
     ['k101','שירה בהצגה','סיפור מרגש עם דמות קבועה','סיפור'],
     ['k47','הזמנות מונפשות','לכל שמחה, בהתאמה אישית','שמחות'],
@@ -175,6 +183,14 @@ const S = [
     ['k33','לוגו מונפש','חותם זהב שנפתח','מותג'],
   ]],
 ];
+// דף אישי: tik/?l=hadar מציג למעלה בחירה שמתאימה לפרויקט
+const P = {
+  hadar: ['נבחר במיוחד בשבילך, הדר', 'עבודות במראה קולנועי ומציאותי. ככה יכול להיראות טריילר לספר שלך.', ['k32','k106a','k91','k109']],
+  tal: ['נבחר במיוחד בשבילך, טל', 'סרטי אנימציה לילדים שהכנתי. ככה אדם יכול לצאת למסע מתוך האיורים שלך.', ['k86','k130','k131','k85','k25']],
+  ziv: ['נבחר במיוחד בשבילך, זיו', 'סרטונים שמסבירים רעיון בכמה שניות, עם דמות, הומור וסיפור.', ['k102','k97','k123','k96']],
+};
+const lp = P[new URLSearchParams(location.search).get('l')];
+if (lp) { const all = {}; S.forEach(s => s[2].forEach(i => all[i[0]] = i)); S.unshift([lp[0], lp[1], lp[2].map(k => all[k]).filter(Boolean), 'foryou']); }
 const secs = document.getElementById('secs'), modal = document.getElementById('modal'), player = document.getElementById('player'), heroV = document.getElementById('heroV');
 S.forEach(([h, sub, items, id]) => {
   const s = document.createElement('section'); s.className = 'sec'; if (id) s.id = id;
