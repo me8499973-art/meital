@@ -204,9 +204,17 @@ const P = {
   hadar: ['נבחר במיוחד בשבילך, הדר', 'עבודות במראה קולנועי ומציאותי. ככה יכול להיראות טריילר לספר שלך.', ['k32','k106a','k91','k109']],
   tal: ['נבחר במיוחד בשבילך, טל', 'סרטי אנימציה לילדים שהכנתי. ככה אדם יכול לצאת למסע מתוך האיורים שלך.', ['k86','k130','k131','k85','k25']],
   ziv: ['נבחר במיוחד בשבילך, זיו', 'סרטונים שמסבירים רעיון בכמה שניות, עם דמות, הומור וסיפור.', ['k102','k97','k123','k96']],
+  noam: ['סרטונים ריאליסטיים עם אנשים, נעם', 'הנפשה ריאליסטית מתמונה של אדם אמיתי, באישור בעלי התמונה. ככה כל ילד יכול להיות הכוכב של סרט הסיום.', ['kbar','k136','kbat','k129'], 'only'],
 };
+// עבודות שמופיעות רק בדפים אישיים
+const X = [
+  ['kbar','כניסה לאולם בר מצווה','ילד אמיתי מתמונה אחת, נכנס לאולם','מתמונה אמיתית'],
+  ['k136','הכוכבת','ילדה אמיתית מתמונה, בסגנון סרט מונפש','מתמונה אמיתית'],
+  ['kbat','כניסה לאולם בת מצווה','נערה נכנסת לאולם בין זיקוקים','ריאליסטי'],
+  ['k129','המתנה שנתתי לאבא','סרט קולנועי ריאליסטי עם משפחה','ריאליסטי'],
+];
 const lp = P[new URLSearchParams(location.search).get('l')];
-if (lp) { const all = {}; S.forEach(s => s[2].forEach(i => all[i[0]] = i)); S.unshift([lp[0], lp[1], lp[2].map(k => all[k]).filter(Boolean), 'foryou']); }
+if (lp) { const all = {}; S.forEach(s => s[2].forEach(i => all[i[0]] = i)); X.forEach(i => all[i[0]] = i); if (lp[3] === 'only') S.length = 0; S.unshift([lp[0], lp[1], lp[2].map(k => all[k]).filter(Boolean), 'foryou']); }
 const secs = document.getElementById('secs'), modal = document.getElementById('modal'), player = document.getElementById('player'), heroV = document.getElementById('heroV');
 S.forEach(([h, sub, items, id]) => {
   const s = document.createElement('section'); s.className = 'sec'; if (id) s.id = id;
