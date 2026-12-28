@@ -1,0 +1,5 @@
+self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(!u.pathname.endsWith('/bracha.mp4'))return;e.respondWith((async()=>{const c=await caches.open('bracha'),m=await c.match('bracha.mp4');if(!m)return new Response('',{status:404});
+const b=await m.arrayBuffer(),n=b.byteLength,g=/bytes=(\d*)-(\d*)/.exec(e.request.headers.get('range')||'');if(!g)return new Response(b,{headers:{'content-type':'video/mp4','content-length':n,'accept-ranges':'bytes'}});
+let s=g[1]?+g[1]:n-+g[2],z=g[1]&&g[2]?Math.min(+g[2],n-1):n-1;if(s>=n)return new Response('',{status:416,headers:{'content-range':'bytes */'+n}});
+return new Response(b.slice(s,z+1),{status:206,headers:{'content-type':'video/mp4','content-length':z-s+1,'content-range':'bytes '+s+'-'+z+'/'+n,'accept-ranges':'bytes'}})})())});
