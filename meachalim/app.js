@@ -5,7 +5,7 @@ import { makeShop, CATS, inCat, nameOf, EX, LIKE } from './shop.js';
 /* הכתובת של מערכת ההזמנות, מהפריסה "אתר" (נגמרת ב-/exec). כל עוד היא ריקה, החנות היא הדגמה ושום דבר לא נשלח */
 const API = 'https://script.google.com/macros/s/AKfycbzHG3Wx8x3JQu7CX7EoFkypV5LeWlbrHOk520Q1_2dqJNE5PL-l6u5KrWptWdA1AFt-/exec';
 /* שעות הפעילות: 'רגיל' או '24'. לשנות יחד עם אותה שורה בתחילת קוד הסוכן. בשבת ובחג סגור בכל מצב */
-const OPEN = 'רגיל';
+const OPEN = '24';
 const TRY = (API && new URLSearchParams(location.search).get('nisuy')) || ''; // נכנסו מקישור הניסוי שבמסך הניהול
 const $ = (i) => document.getElementById(i), WA = '972548499973', COL = ['#E5A9AC', '#7FA9CB', '#E0AF55', '#6F97B8', '#EFE3CD', '#D98F96', '#F0C9C4', '#A9C3D6'];
 const el = (t, p = {}, ...k) => { const e = document.createElement(t); for (const [a, v] of Object.entries(p)) a in e && a !== 'list' ? (e[a] = v) : e.setAttribute(a, v); e.append(...k.filter((x) => x != null)); return e; };
@@ -96,10 +96,10 @@ let rec; const voiceBox = () => { const T = talk(S.id), t = el('p', {}), bar = e
 const HOLY = '2027-04-22 2027-04-28 2027-06-11 2027-10-02 2027-10-03 2027-10-11 2027-10-16 2027-10-23 2028-04-11 2028-04-17 2028-05-31 2028-09-21 2028-09-22 2028-09-30 2028-10-05 2028-10-12 2029-03-31 2029-04-06 2029-05-20 2029-09-10 2029-09-11 2029-09-19 2029-09-24 2029-10-01'.split(' '), DAY = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const israel = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' })), holy = (t, d = 0) => { const n = new Date(t); n.setDate(n.getDate() + d); return HOLY.includes([n.getFullYear(), String(n.getMonth() + 1).padStart(2, '0'), String(n.getDate()).padStart(2, '0')].join('-')); };
 const hours = (t) => (t.getDay() === 6 || holy(t) ? null : t.getDay() === 5 || holy(t, 1) ? [OPEN === '24' ? 0 : 8, 13] : OPEN === '24' ? [0, 24] : [8, 23]);
-const due = (now = israel()) => { const w = hours(now), t = new Date(now); if (w && now.getHours() >= w[0] && now.getHours() < w[1]) { t.setMinutes(Math.ceil((now.getMinutes() + 60) / 5) * 5, 0, 0); if (t.getDate() === now.getDate()) return `היום עד ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`; return 'הלילה, תוך שעה'; } if (w && now.getHours() < w[0]) return 'הבוקר עד 9:00'; do t.setDate(t.getDate() + 1); while (!hours(t)); return (t - now < 9e7 ? 'מחר בבוקר' : 'ביום ' + DAY[t.getDay()] + ' בבוקר') + ' עד 9:00'; };
+const due = (now = israel()) => { const w = hours(now), t = new Date(now); if (w && now.getHours() >= w[0] && now.getHours() < w[1]) { t.setMinutes(Math.ceil((now.getMinutes() + 30) / 5) * 5, 0, 0); if (t.getDate() === now.getDate()) return `היום עד ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`; return 'הלילה, תוך חצי שעה'; } if (w && now.getHours() < w[0]) return 'הבוקר עד 9:00'; do t.setDate(t.getDate() + 1); while (!hours(t)); return (t - now < 9e7 ? 'מחר בבוקר' : 'ביום ' + DAY[t.getDay()] + ' בבוקר') + ' עד 9:00'; };
 /* סוף חישוב השעות */
-const SOON = OPEN === '24' ? 'תוך שעה' : 'תוך שעה בשעות הפעילות';
-$('hq').textContent = (OPEN === '24' ? 'תוך שעה, ביום ובלילה. ביום שישי ובערב חג עד 13:00, ובשבת ובחג אנחנו נחים. הזמנתם בשבת? הברכה אצלכם ביום ראשון עד 9:00.' : 'תוך שעה, בימים ראשון עד חמישי בין 8:00 ל-23:00, וביום שישי ובערב חג בין 8:00 ל-13:00. הזמנתם בלילה? הברכה אצלכם בבוקר עד 9:00. הזמנתם בשבת? ביום ראשון עד 9:00.') + ' ציור מתמונה (90 ₪) מוכן תוך יום עסקים אחד.';
+const SOON = OPEN === '24' ? 'תוך חצי שעה' : 'תוך שעה בשעות הפעילות';
+$('hq').textContent = (OPEN === '24' ? 'תוך חצי שעה, 24 שעות ביממה. ביום שישי ובערב חג עד 13:00, ובשבת ובחג אנחנו נחים. הזמנתם בשבת? הברכה אצלכם ביום ראשון עד 9:00.' : 'תוך שעה, בימים ראשון עד חמישי בין 8:00 ל-23:00, וביום שישי ובערב חג בין 8:00 ל-13:00. הזמנתם בלילה? הברכה אצלכם בבוקר עד 9:00. הזמנתם בשבת? ביום ראשון עד 9:00.') + ' ציור מתמונה (90 ₪) מוכן תוך יום עסקים אחד.';
 
 /* חתימה עם שם של משפחה, תאריך, מקום ושמות הנכדים הם רק דוגמה. עד שלא כותבים את האמיתיים אי אפשר לשלם */
 const SAMPLE = /משפחת|סבא/, must = (g) => SAMPLE.test(g.from), OPT = ['kid', 'time'];
