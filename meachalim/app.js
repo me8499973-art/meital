@@ -49,7 +49,7 @@ const at = (t, how) => { const h = spot(t); if (how === 'up' && history.state?.f
 const fixUrl = (id) => wa(`שלום, אני רוצה לשנות משהו בברכה '${nameOf(id)}'`);
 const fix = (id) => el('a', { className: 'btn two wide fix', target: '_blank', rel: 'noopener', href: fixUrl(id), ariaLabel: 'רוצים לשנות משהו? כתבו לנו. נפתח בוואטסאפ, בחלון חדש', textContent: 'רוצים לשנות משהו? כתבו לנו' });
 document.querySelectorAll('[data-us]').forEach((a) => Object.assign(a, { href: wa('שלום, יש לי שאלה על הברכות באתר'), target: '_blank', rel: 'noopener', ariaLabel: 'יצירת קשר, נפתח בוואטסאפ בחלון חדש' }));
-const shop = makeShop({ calm, who: () => S.who, setWho: (v) => { S.who = v; save(); }, nav: at, fix: fixUrl, photo: wa('היי, אשמח להזמין ברכה מהתמונה של היולדת'), buy: (id) => { go(id); location.hash = 'order'; } });
+const shop = makeShop({ calm, who: () => S.who, setWho: (v) => { S.who = v; save(); }, nav: at, fix: fixUrl, photo: wa('היי, אשמח להזמין ברכה מהתמונה של היולדת'), buy: (id) => { go(id); location.hash = 'order'; }, invite: (id) => openHz(id) });
 /* בחירה בין העיצובים של אותה ברכה, לפי השמות שלהם */
 const styles = (id, on) => { const l = ALTS(id); if (l.length < 2) return null; const w = el('div', { className: 'alts', role: 'group', ariaLabel: 'בחירת עיצוב' }, ...l.map((k) => el('button', { type: 'button', textContent: nameOf(k), ariaPressed: String(k === id), onclick: () => on(k) }))); return w; };
 /* בזמן שרואים את החנות עצמה, בטלפון שני הכפתורים העגולים עומדים למעלה ולא על הדלפק */
@@ -392,8 +392,10 @@ async function present(key) {
 
 /* ---------- ההזמנות המונפשות: אולם משלהן, בנפרד מהברכות. מזמינים בהודעה ---------- */
 const HZ = [['ner', 'הנר מתעצבן', 'יום הולדת לילדים'], ['mak', 'מי אכל את העוגה?', 'יום הולדת לילדים'], ['bar', 'אבא הבטיח לדבר קצר', 'בר מצווה'], ['bri', 'החסידה סיימה משמרת', 'ברית'], ['shh', 'מסיבת הפתעה', 'יום הולדת למבוגרים']];
+let openHz = () => {};
 { const d = $('hzd'), v = d.querySelector('video'), [a, x] = [d.querySelector('a'), d.querySelector('button')];
-  $('hzl').append(...HZ.map(([id, n, o]) => el('li', {}, el('button', { type: 'button', onclick: () => { d.querySelector('h3').textContent = n; d.querySelector('p').textContent = 'הזמנה ל' + o; a.href = wa(`היי, ראיתי באתר את ההזמנה המונפשת "${n}" ל${o}. אשמח לפרטים`); v.poster = `a/h/${id}.jpg`; v.src = `a/h/${id}.mp4`; d.showModal(); v.play().catch(() => {}); } }, el('i', {}, Object.assign(new Image(), { src: `a/h/${id}.jpg`, alt: '', width: 540, height: 960, loading: 'lazy' })), el('b', { textContent: n }), el('span', { textContent: o }), el('span', { className: 'vh', textContent: ', לצפייה בסרטון' })))));
+  openHz = (k) => { const [id, n, o] = HZ.find(([x]) => x === k); d.querySelector('h3').textContent = n; d.querySelector('p').textContent = 'הזמנה ל' + o; a.href = wa(`היי, ראיתי באתר את ההזמנה המונפשת "${n}" ל${o}. אשמח לפרטים`); v.poster = `a/h/${id}.jpg`; v.src = `a/h/${id}.mp4`; d.showModal(); v.play().catch(() => {}); };
+  $('hzl').append(...HZ.map(([id, n, o]) => el('li', {}, el('button', { type: 'button', onclick: () => openHz(id) }, el('i', {}, Object.assign(new Image(), { src: `a/h/${id}.jpg`, alt: '', width: 540, height: 960, loading: 'lazy' })), el('b', { textContent: n }), el('span', { textContent: o }), el('span', { className: 'vh', textContent: ', לצפייה בסרטון' })))));
   d.onclose = () => { v.pause(); v.removeAttribute('src'); v.load(); }; x.onclick = () => d.close(); d.onclick = (e) => { if (e.target === d) d.close(); }; }
 
 /* מעבר בין המסכים */
@@ -430,7 +432,7 @@ function bitulAsk() {
 }
 const V = { order, friend, done, gift, bitul, hasara };
 function route() {
-  const [h, key] = location.hash.slice(1).split('='), kid = h?.startsWith('k-') && inCat(h.slice(2)) >= 0 ? h.slice(2) : '', ci = CATS.findIndex((c) => c.key === h && c.g.length), k = V[h] ? h : 'home', now = kid || (ci >= 0 ? '@' + ci : '');
+  const [h, key] = location.hash.slice(1).split('='), kid = h?.startsWith('k-') && inCat(h.slice(2)) >= 0 ? h.slice(2) : '', ci = CATS.findIndex((c) => c.key === h && (c.g.length || c.hub)), k = V[h] ? h : 'home', now = kid || (ci >= 0 ? '@' + ci : '');
   document.querySelector('#order .top .link').href = '#' + CATS[inCat(S.id)].key;
   if (rec) rec.stop(); turn++; if (vil?.c) vil.c.off = true; gp?.stop(); gp = null; if (held) { Object.assign(pic, held); held = null; } if (k !== 'gift') $('gb').replaceChildren(); for (const i of ['home', 'order', 'friend', 'done', 'gift']) $(i).hidden = i !== (k === 'bitul' || k === 'hasara' ? 'done' : k);
   [ed, fp].forEach((p) => p?.stop()); if (fp) fp.o.full = true; if (dlg.open) dlg.close();

@@ -7,33 +7,37 @@ import { Curtain, BH } from './curtain.js';
 import { SCENES } from './scenes.js';
 /* חמש השמחות. בכל אחת קבוצות, ובכל קבוצה הברכות שלה והשם של כל אחת. הברכה הראשונה היא זו שנפתחת */
 export const CATS = [
-  { key: 'yomhuledet', n: 'יום הולדת', g: [['לכל גיל', { bday2: 'מגדל המקרונים', bday3: 'הקטנוע', bday: 'עוגת העננים', bday4: 'קרמל ופופקורן' }], ['לאמא', { ima: 'בריכת הנרות' }], ['לאבא', { aba: 'שעון הזהב' }], ['לסבתא', { gm: 'העץ של סבתא', gm2: 'ציור בצבעי מים' }]] },
-  { key: 'yoledet', n: 'לידה', g: [['לנסיכה', { girl: 'קופסה לנסיכה', girl2: 'העגלה הפורחת' }], ['לנסיך', { boy: 'קופסה לנסיך', boy2: 'הספן הקטן' }], ['לתאומים', { twins2: 'הנדנדה על הירח', twins: 'משלוח כפול' }], ['מכל החברות', { friends: 'בלון מכל חברה' }], ['ליולדת', { globe2: 'תיבת הנגינה', globe: 'כדור הזכוכית', beged: 'בגדי התינוק', toys: 'הצעצועים מחכים לה', toys2: 'רכבת הברוכים הבאים', photo: 'ציור מהתמונה שלה' }], ['עדכון ממנה', { update: 'העדכון של היולדת', update2: 'השמיכה הנסרגת' }], ['לסבתא הטרייה', { savta: 'הדובי עם הלב', savta2: 'הנעליים הקטנות' }]] },
+  { key: 'yomhuledet', n: 'יום הולדת', g: [['לכל גיל', { bday2: 'מגדל המקרונים', bday3: 'הקטנוע', bday: 'עוגת העננים', bday4: 'קרמל ופופקורן' }, 'יום הולדת לכל גיל'], ['לאמא', { ima2: 'עוגת הוורדים', ima: 'בריכת הנרות' }, 'יום הולדת לאמא'], ['לאבא', { aba2: 'עוגת הזהב', aba: 'שעון הזהב' }, 'יום הולדת לאבא'], ['לסבתא', { gm: 'העץ של סבתא', gm2: 'ציור בצבעי מים' }, 'יום הולדת לסבתא']] },
+  { key: 'yoledet', n: 'לידה', g: [['לנסיכה', { girl: 'קופסה לנסיכה', girl2: 'העגלה הפורחת' }, 'מזל טוב לנסיכה'], ['לנסיך', { boy: 'קופסה לנסיך', boy2: 'הספן הקטן' }, 'מזל טוב לנסיך'], ['לתאומים', { twins2: 'הנדנדה על הירח', twins: 'משלוח כפול' }, 'מזל טוב לתאומים'], ['מכל החברות', { friends: 'בלון מכל חברה' }, 'מזל טוב מכל החברות'], ['ליולדת', { globe2: 'תיבת הנגינה', globe: 'כדור הזכוכית', beged: 'בגדי התינוק', toys: 'הצעצועים מחכים לה', toys2: 'רכבת הברוכים הבאים', photo: 'ציור מהתמונה שלה' }, 'מזל טוב ליולדת'], ['עדכון ממנה', { update: 'העדכון של היולדת', update2: 'השמיכה הנסרגת' }, 'היולדת מעדכנת'], ['לסבתא הטרייה', { savta: 'הדובי עם הלב', savta2: 'הנעליים הקטנות' }, 'מזל טוב לסבתא']] },
   { key: 'smahot', n: 'שמחות', g: [['אירוסין', { erk2: 'הזר, לכלה', erk: 'הטבעת, לכלה', erh: 'הקופסה, לחתן', erh2: 'העוגה, לחתן' }], ['חתונה', { ht1: 'החופה', ht2: 'מכונית החתונה' }], ['יום נישואין', { an1: 'אופניים לשניים', an2: 'ארוחת בוקר לשניים' }], ['בת מצווה', { bt2: 'המדרגות', bt: 'הכתר' }], ['בר מצווה', { bm2: 'הבמה', bm: 'חדר ההלבשה' }]] },
   { key: 'ihulim', n: 'איחולים', g: [['בית חדש', { by1: 'בית בתוך ארגז', by2: 'הדלת' }], ['תודה', { mora: 'הלוח, למורה', mo2: 'הילקוט, למורה', ganenet: 'כפות הידיים, לגננת', gn2: 'התהלוכה, לגננת', melamed: 'האות א, למלמד', ml2: 'אותיות וממתקים, למלמד' }], ['החלמה מהירה', { heal2: 'קופסת עזרה ראשונה', heal: 'הזר שנפתח' }], ['שנה טובה', { card3: 'תיבת הדואר', card: 'היונים', card2: 'הכרטיס שנפתח' }], ['הרמת כוסית', { toast: 'הבקבוק', toast2: 'לחיים' }], ['חופשה נעימה', { hf1: 'כביש החוף', hf2: 'המזוודה' }], ['גיוס', { gy2: 'הכביסה של הבית', gy: 'התיק הארוז' }]] },
-  { key: 'stam', n: 'סתם בא לי', g: [] }];
+  { key: 'stam', n: 'סתם בא לי', g: [] },
+  /* שני עמודים שאין להם חפץ על הדלפק: ההזמנות, וכל הנושאים יחד */
+  { key: 'hazmana', n: 'הזמנות', inv: true, g: [['יום הולדת לילדים', { ner: 'הנר מתעצבן', mak: 'מי אכל את העוגה?' }], ['יום הולדת למבוגרים', { shh: 'מסיבת הפתעה' }], ['בר מצווה', { bar: 'אבא הבטיח לדבר קצר' }], ['ברית', { bri: 'החסידה סיימה משמרת' }]] },
+  { key: 'hakol', n: 'הכול', hub: true, g: [] }];
+export const HUB = 6; const TABS = [6, 0, 1, 2, 3, 5];
 const all = (c) => c.g.flatMap(([, l]) => Object.keys(l));
-export const inCat = (id) => CATS.findIndex((c) => c.g.some(([, l]) => id in l)), nameOf = (id) => CATS[inCat(id)]?.g.find(([, l]) => id in l)[1][id];
+export const inCat = (id) => CATS.findIndex((c) => !c.inv && c.g.some(([, l]) => id in l)), nameOf = (id) => CATS[inCat(id)]?.g.find(([, l]) => id in l)[1][id];
 /* ציור מתמונה: מזמינים אותו בהודעה, כי צריך לשלוח תמונה. כאן הוא רק מוצג */
 G.photo = { name: 'ציור מהתמונה שלה', who: 'שולחים לנו תמונה', price: 90, text: 1e4, ink: [0, 1], self: true, lines: () => [{}] };
 /* מילים ושמות לדוגמה, עד שכותבים שם אמיתי */
 export const EX = [{ n: 'דנה', t: 'המון נחת' }, { n: 'שירה', t: 'חיבוק ענק' }, { n: 'רונית', t: 'לישון כשאפשר' }, { n: 'יעל', t: 'מתגעגעות' }];
-export const LIKE = { ima: 'אמא', aba: 'אבא', ht1: 'שירה ואיתי', an1: 'שירה ואיתי', erk: 'שירה', erh: 'איתי', bt: 'מאיה', bm: 'איתן', gy: 'איתי', by2: 'משפחת לוי', gm: 'סבתא שרה', savta: 'סבתא שרה', mora: 'רונית', ganenet: 'רונית', melamed: 'הרב אליעזר' };
+export const LIKE = { ima2: 'אמא', aba2: 'אבא', ima: 'אמא', aba: 'אבא', ht1: 'שירה ואיתי', an1: 'שירה ואיתי', erk: 'שירה', erh: 'איתי', bt: 'מאיה', bm: 'איתן', gy: 'איתי', by2: 'משפחת לוי', gm: 'סבתא שרה', savta: 'סבתא שרה', mora: 'רונית', ganenet: 'רונית', melamed: 'הרב אליעזר' };
 const like = (id) => LIKE[G[id].of ?? id] ?? 'מיכל';
 const LINE = ['עדיין שולחים מזל טוב בהודעה?', 'ככה מאחלים ב-2027.'], SOON = ['סתם בא לי להגיד', 'בקרוב כאן'];
 /* סרטונים שמתחילים בחושך: כשהוילון נפתח הם מתחילים רגע לפני שהאור נדלק, בשניות */
 const FROM = {};
 
 const $ = (i) => document.getElementById(i), W = document.documentElement;
-export function makeShop({ calm, who, setWho, buy, photo, nav, fix }) {
-  const V = $('shop'), C = V.classList; let cat = 0, now = null, T = [], cur = null, small = false, wide = 0, tall = 0, saying = LINE, home = {}, near = {}, shelf = {}, step1 = 0, sc = null, main, up = false, awake = true, on = null, want = null;
+export function makeShop({ calm, who, setWho, buy, photo, nav, fix, invite }) {
+  const V = $('shop'), C = V.classList; let cat = 0, now = null, T = [], cur = null, small = false, wide = 0, tall = 0, saying = LINE, home = {}, near = {}, shelf = {}, sc = null, main, up = false, awake = true, on = null, want = null;
   const playing = () => C.contains('play'), choosing = () => C.contains('kat'), get = (id) => ({ who: G[id].solo || G[id].self ? '' : who() || like(id), wishes: EX });
   const later = (f, ms) => T.push(setTimeout(f, calm ? 0 : ms)), clear = () => { T.forEach(clearTimeout); T = []; };
   const v = (k, x) => V.style.setProperty(k, x), box = (e, x, y, w, h) => Object.assign(e.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
   const cam = (c) => { $('cam').style.transform = `translate(${c.x}px,${c.y}px) scale(${c.s})`; };
 
   /* החפצים */
-  const objs = CATS.map((c, k) => {
+  const objs = CATS.slice(0, 5).map((c, k) => {
     const b = document.createElement('button'), m = new Image(), t = document.createElement('b'), s = document.createElement('i');
     b.type = 'button'; b.className = 'obj'; m.alt = ''; m.draggable = false; t.textContent = c.n; b.append(s, m, t); b.onclick = () => (playing() ? me.close() : object(k)); $('counter').append(b); return b;
   });
@@ -47,7 +51,7 @@ export function makeShop({ calm, who, setWho, buy, photo, nav, fix }) {
     if (sc === s) return; sc = s; const { hole: q, img } = s, u = q.h / BH, w = q.w / u;
     $('room').src = img.src; box($('room'), -img.x, -img.y, img.w, img.h); box($('hole'), q.x, q.y, q.w, q.h); $('hole').style.borderRadius = `${q.r}px ${q.r}px 0 0`;
     const vw = q.h * 9 / 16; box($('scr'), (q.w - vw) / 2, 0, vw, q.h); box($('glow'), q.x, q.y + q.h, q.w, s.front - q.y - q.h);
-    v('--hw', q.w + 'px'); v('--hh', q.h + 'px'); v('--slide', vw * .46 + 'px'); if (!cur) $('hL').firstChild.src = $('hR').firstChild.src = s.cloth.crop ? s.bad.toDataURL('image/jpeg', .9) : s.bad.src; cur?.dress(s.bad, w, vw / u * .468, Math.min(vw / u * .66, w * .39));
+    v('--hw', q.w + 'px'); v('--hh', q.h + 'px'); v('--slide', q.w * (s.page ? .42 : .3) + 'px'); if (!cur) $('hL').firstChild.src = $('hR').firstChild.src = s.cloth.crop ? s.bad.toDataURL('image/jpeg', .9) : s.bad.src; cur?.dress(s.bad, w, w * (s.page ? .425 : .3), w * (s.page ? .45 : .325));
     objs.forEach((b, k) => { b.children[1].src = s.objs[k].src; });
   }
   /* היכן עומדת המצלמה, ואיפה עומד כל חפץ */
@@ -69,9 +73,8 @@ export function makeShop({ calm, who, setWho, buy, photo, nav, fix }) {
       near = { s: z, x: vx - cx * z, y: Math.min(Math.max((tight ? 66 : 8) - frame * z, h - (img.h - img.y) * z), img.y * z) }; const L = Math.max(0, near.x - 152 * z), room4 = near.x + 152 * z - L, ok = room4 > 262, dd = ok ? Math.min(320, room4 - 40) : Math.max(192, Math.min(dw, edge - 36)); v('--dw', dd + 'px'); v('--dl', (ok ? L + (room4 - dd) / 2 : Math.max(14, (edge - dd) / 2)) + 'px');
       const free = near.y + (back - (low ? 0 : 122)) * z; D.top = Math.max(low ? 8 : 18, (free - $('desk').offsetHeight) / 2) + 'px';
     }
-    /* שלב הבחירה: מתקרבים עד שהוילון ממלא את כל הרקע, ומשאירים למטה את חזית הדלפק לשמות */
-    { const F = h - (low ? 62 : small ? 128 : 102), z = Math.max(w / (q.w - 24), F / (front - q.y - q.r)); shelf = { s: z, x: w / 2 - cx * z, y: F - front * z }; const yc = shelf.y + (q.y + q.h) * z, foot2 = F - Math.min(small ? 26 : 18, (F - yc) * .3), top2 = $('kh').offsetTop + $('kh').offsetHeight + (small ? 26 : 22), gap = small ? 20 : Math.max(24, Math.min(40, w * .025)), side = low ? 330 : 170, fit4 = w < 1200 && !low ? 3 : 4, ph = Math.max(120, Math.min(foot2 - top2, small ? w * 1.14 : (w - side - (fit4 - 1) * gap) / fit4 / .646, 700)), pw = Math.round(ph * (small ? .6 : .645));
-      const n = small ? 1 : Math.max(1, Math.floor((w - side + gap) / (pw + gap))); step1 = pw + gap; v('--pw', pw + 'px'); v('--ph', ph + 'px'); v('--gap', gap + 'px'); v('--pb', h - foot2 + 'px'); v('--pn', F - foot2 + (low ? 10 : 24) + 'px'); v('--row', small ? '100%' : n * step1 - gap + 28 + 'px'); v('--yc', yc + 'px'); v('--ya', foot2 - ph / 2 + 'px'); }
+    /* עמוד הבחירה: מתקרבים עד שהבד ממלא את כל הרקע */
+    { const z = Math.max(w / (q.w - 24), (h + 16) / (q.h - q.r)); shelf = { s: z, x: w / 2 - cx * z, y: h + 8 - (q.y + q.h) * z }; }
     /* החפצים עומדים על הדלפק. במסך צר הם מצטופפים וקטנים יחד */
     const seen = w / home.s, cell = small ? seen / 5 : sc.step, k = small ? Math.min(1, cell * .95 / sc.widest) : 1, room5 = Math.min(1, (seen - 60) / (sc.step * 5)), base = sc.base;
     const spots = objs.map((b, i) => {
@@ -82,7 +85,7 @@ export function makeShop({ calm, who, setWho, buy, photo, nav, fix }) {
     const side = small ? (56 - near.x) / near.s : ((parseFloat(V.style.getPropertyValue('--dl')) + parseFloat(V.style.getPropertyValue('--dw')) / 2) - near.x) / near.s;
     objs.forEach((b, i) => { const p = spots[i]; b.style.setProperty('--at', `translate(${p.x}px,${p.y}px)`); b.style.setProperty('--to', `translate(${side - p.bw / 2}px,${p.y}px)`); });
     v('--nt', near.y + front * near.s + 5 + 'px'); $('counter').style.setProperty('--px', 1 / home.s + 'px');
-    cam(playing() ? near : choosing() ? shelf : home); count(); cur?.size(Math.max(home.s, near.s, shelf.s) * q.h / BH * Math.min(devicePixelRatio || 1, 2)); say(saying); $('cam').offsetWidth; $('cam').classList.add('go'); main.paint();
+    cam(playing() ? near : choosing() ? shelf : home); cur?.size(Math.max(home.s, near.s, shelf.s) * q.h / BH * Math.min(devicePixelRatio || 1, 2)); say(saying); $('cam').offsetWidth; $('cam').classList.add('go'); main.paint();
   }
   /* המילים הרקומות על הוילון */
   function say(l) {
@@ -100,25 +103,28 @@ export function makeShop({ calm, who, setWho, buy, photo, nav, fix }) {
     const g = $('glow'); lit.save(); lit.translate(0, g.height); lit.scale(1, -1); lit.drawImage(c, 0, H * .62, c.width, H * .38, 0, 0, g.width, g.height); lit.restore();
   }
 
-  /* כל הברכות של השמחה, עומדות על הדלפק בתמונות. נוגעים באחת, והוילון נפתח עליה */
-  const pics = $('pics'), fold = (e) => Math.abs(e.scrollLeft);
-  function fill(g = -1) {
-    const c = CATS[cat], ids = g < 0 ? all(c) : Object.keys(c.g[g][1]); $('kt').textContent = c.n; $('kg').hidden = c.g.length < 3;
-    if ($('kg').dataset.c !== String(cat)) { $('kg').dataset.c = cat; $('kg').replaceChildren(...['הכול', ...c.g.map(([t]) => t)].map((t, i) => line(t, () => fill(i - 1)))); $('kg').scrollLeft = 0; }
-    [...$('kg').children].forEach((b, i) => { b.setAttribute('aria-pressed', i === g + 1); if (i === g + 1 && small) $('kg').scrollTo({ left: b.offsetLeft - ($('kg').clientWidth - b.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); });
-    pics.replaceChildren(...ids.map((id, i) => { const li = document.createElement('li'), b = document.createElement('button'), m = new Image(), t = document.createElement('b'); m.loading = i < 5 ? 'eager' : 'lazy'; m.alt = ''; m.draggable = false; m.width = 540; m.height = 908; m.onload = () => m.classList.add('ok'); m.src = `a/p/${id}.webp`; if (m.complete) m.classList.add('ok'); t.textContent = nameOf(id); b.type = 'button'; b.dataset.id = id; b.setAttribute('aria-label', `${nameOf(id)}, ברכה ${i + 1} מתוך ${ids.length}`); b.append(m, t); b.onclick = () => { if (!choosing()) return; pics.querySelector('.sel')?.classList.remove('sel'); li.classList.add('sel'); nav(id); show(id); }; li.append(b); return li; })); pics.scrollLeft = 0; count();
+  /* עמוד הבחירה. למעלה כל השמחות, מתחתן הנושאים, ולכל נושא כותרת וכל הברכות שלו זו ליד זו */
+  const pics = $('pics'), make = (t, o, ...kids) => { const e = Object.assign(document.createElement(t), o); e.append(...kids); return e; }, sum = (n, one, many) => (n === 1 ? one : n + ' ' + many);
+  const picture = (src, eager) => { const m = make('img', { alt: '', draggable: false, loading: eager ? 'eager' : 'lazy', width: 540, height: 675 }); m.onload = () => m.classList.add('ok'); m.src = src; if (m.complete) m.classList.add('ok'); return m; };
+  const face = (c, id) => (c.inv ? `a/h/${id}.jpg` : `a/p/${id}.webp`), tab = (k, topic = -1) => { if (k === cat) return jump(topic); nav('@' + k, 'swap'); choose(k, shelf, topic); };
+  $('kg').append(...TABS.map((k) => { const b = make('button', { type: 'button', textContent: CATS[k].n, onclick: () => tab(k) }); b.dataset.k = k; return b; }));
+  function jump(i) { const e = i < 0 ? null : pics.querySelectorAll('.sub')[i]; pics.scrollTo({ top: e ? e.getBoundingClientRect().top - pics.getBoundingClientRect().top + pics.scrollTop - 14 : 0, behavior: calm ? 'auto' : 'smooth' }); if (e) e.querySelector('button').focus({ preventScroll: true }); }
+  function fill() {
+    const c = CATS[cat]; let seen = 0; pics.dataset.c = cat; $('kt').textContent = c.hub ? 'כל הברכות לפי נושא' : c.inv ? 'הזמנות מונפשות' : c.n;
+    [...$('kg').children].forEach((b) => b.setAttribute('aria-pressed', +b.dataset.k === cat));
+    if (c.hub) {
+      $('kc').textContent = 'בוחרים נושא, ורואים את כל הברכות שלו'; $('ks').hidden = true; pics.classList.add('hub');
+      $('kl').replaceChildren(...[0, 1, 2, 3, 5].map((k) => make('section', { className: 'sub' }, make('h3', { textContent: CATS[k].inv ? 'הזמנות מונפשות' : CATS[k].n }), make('ul', {}, ...CATS[k].g.map(([t, l], i) => { const ids = Object.keys(l); return make('li', {}, make('button', { type: 'button', onclick: () => choosing() && tab(k, i) }, picture(face(CATS[k], ids[0]), seen++ < 9), make('b', { textContent: t }), make('span', { textContent: CATS[k].inv ? sum(ids.length, 'הזמנה אחת', 'הזמנות') : sum(ids.length, 'ברכה אחת', 'ברכות') }))); })))));
+      return;
+    }
+    pics.classList.remove('hub'); $('kc').textContent = c.inv ? 'סרט קצר עם סיפור, ובסופו השם, התאריך והמקום שלכם' : 'נוגעים בברכה, והווילון נפתח';
+    $('ks').hidden = false; $('ks').replaceChildren(...c.g.map(([t, l], i) => { const n = Object.keys(l).length, b = make('button', { type: 'button', onclick: () => jump(i) }, t + ' ', make('i', { textContent: n })); return b; }));
+    $('kl').replaceChildren(...c.g.map(([t, l, full]) => { const ids = Object.keys(l); return make('section', { className: 'sub' }, make('h3', { textContent: full ?? t }), make('ul', {}, ...ids.map((id) => { const li = make('li', {}), b = make('button', { type: 'button' }, picture(face(c, id), seen++ < 6), make('b', { textContent: l[id] })); b.dataset.id = id; b.onclick = () => { if (!choosing()) return; if (c.inv) return invite(id); pics.querySelector('.sel')?.classList.remove('sel'); li.classList.add('sel'); nav(id); show(id); }; li.append(b); return li; }))); }));
   }
-  /* כמה ברכות יש ואילו מהן רואים. נקרא גם בקול, אחרי שהגלילה נעצרת */
-  function count() {
-    const n = pics.children.length; if (!n || !step1) return; const max = pics.scrollWidth - pics.clientWidth, over = max > 4, a = Math.min(n, Math.round(fold(pics) / step1) + 1), seen = small ? 1 : Math.max(1, Math.round((pics.clientWidth - 28) / step1)), first = over && !small && fold(pics) > max - 4 ? n - seen + 1 : a, z = Math.min(n, first + seen - 1);
-    $('kp').hidden = $('kn').hidden = !over || small; $('kp').disabled = fold(pics) < 4; $('kn').disabled = fold(pics) > max - 4; const t = !over ? (n === 1 ? 'ברכה אחת' : n + ' ברכות') : z > first ? `${first} עד ${z} מתוך ${n}` : `${first} מתוך ${n}`; if ($('kc').textContent !== t) $('kc').textContent = t;
-  }
-  let tick = 0; pics.addEventListener('scroll', () => { clearTimeout(tick); tick = setTimeout(count, 140); }, { passive: true });
-  const page = (d) => pics.scrollBy({ left: -d * Math.max(1, Math.round((pics.clientWidth - 28) / step1)) * step1, behavior: calm ? 'auto' : 'smooth' }); $('kp').onclick = () => page(-1); $('kn').onclick = () => page(1);
   const lost = () => { const e = document.activeElement; return e === document.body || (V.contains(e) && getComputedStyle(e).visibility === 'hidden'); }, focusTo = (e, ms) => later(() => { if (e.isConnected && lost()) e.focus({ preventScroll: true }); }, ms);
-  function choose(k, from = home) {
-    const was = now; if (cat !== k || !pics.children.length || $('kg').dataset.c !== String(k)) { cat = k; fill(); } pics.querySelector('.sel')?.classList.remove('sel'); say([]); now = null; lay(); cam(from); $('cam').offsetWidth; C.add('kat'); C.remove('play', 'turn'); cam(shelf);
-    let b = was && pics.querySelector(`[data-id="${was}"]`); if (was && !b) { fill(); b = pics.querySelector(`[data-id="${was}"]`); } if (b) { const x = b.getBoundingClientRect(), y = pics.getBoundingClientRect(); if (x.left < y.left || x.right > y.right) pics.scrollBy({ left: x.left + x.width / 2 - y.left - y.width / 2, behavior: 'instant' }); } count(); focusTo(b || $('kt'), 1300);
+  function choose(k, from = home, topic = -1) {
+    const was = now; if (cat !== k || pics.dataset.c !== String(k)) { cat = k; fill(); pics.scrollTop = 0; } pics.querySelector('.sel')?.classList.remove('sel'); say([]); now = null; lay(); cam(from); $('cam').offsetWidth; C.add('kat'); C.remove('play', 'turn'); cam(shelf);
+    const b = was && pics.querySelector(`[data-id="${was}"]`); if (b) { const x = b.getBoundingClientRect(), y = pics.getBoundingClientRect(); if (x.top < y.top || x.bottom > y.bottom) pics.scrollBy({ top: x.top - y.top - 90, behavior: 'instant' }); } if (topic >= 0) jump(topic); else focusTo(b || $('kt'), 1300);
   }
 
   /* שתי שורות דקות על חזית הדלפק: למי הברכה, ואיזו ברכה */
@@ -132,7 +138,7 @@ export function makeShop({ calm, who, setWho, buy, photo, nav, fix }) {
   }
   function show(id, quiet) {
     const picked = choosing(); clear(); now = id; main.stop(); main.set(id); if (!quiet) { main.v.muted = true; main.v.play().then(() => { if (!main.intro) main.v.pause(); }).catch(() => {}); }
-    const g = G[id], ph = id === 'photo', mute = !!(g.solo || g.self); $('nm').textContent = nameOf(id); $('pr').textContent = `${g.price} ₪`; $('hn').value = who(); $('hn').placeholder = like(id); $('hl').hidden = mute; $('live').textContent = nameOf(id);
+    const g = G[id], ph = id === 'photo', mute = !!(g.solo || g.self); $('nm').textContent = nameOf(id); { const [t, l, full] = CATS[inCat(id)].g.find(([, l]) => id in l), a = Object.keys(l); $('tp').textContent = (full ?? t) + (a.length > 1 ? `, ${a.indexOf(id) + 1} מתוך ${a.length}` : ''); } $('pr').textContent = `${g.price} ₪`; $('hn').value = who(); $('hn').placeholder = like(id); $('hl').hidden = mute; $('live').textContent = nameOf(id);
     $('buy').hidden = ph; $('ask').hidden = !ph; $('fix').href = fix(id); $('buy').textContent = 'לכתוב ברכה כזאת'; $('again').textContent = quiet ? 'לראות עם קול' : 'לראות שוב';
     names(id); objs.forEach((b, k) => { b.classList.toggle('on', k === cat); b.setAttribute('aria-label', k === cat ? CATS[k].n + ', לכל הברכות' : CATS[k].n); });
     say([]); C.remove('turn', 'hold'); if (picked) { lay(); $('cam').offsetWidth; C.remove('kat'); C.add('play'); } else { C.add('play'); lay(); } cam(near); /* הוילון נפתח רק כשהסרטון כבר מוכן, אחרת מציץ הסוף שלו */
@@ -146,7 +152,7 @@ export function makeShop({ calm, who, setWho, buy, photo, nav, fix }) {
   }
   /* מהברכה הפתוחה חזרה לתמונות: הוילון נסגר, ומתקרבים לדלפק */
   function toPics() { const id = now, k = cat; shut([], true); now = id; choose(k, near); }
-  function toShop() { if (playing()) return shut(LINE); clear(); now = null; say(LINE); C.remove('hold'); cam(shelf); $('cam').offsetWidth; C.remove('kat'); cam(home); focusTo(objs[cat], 1500); }
+  function toShop() { if (playing()) return shut(LINE); clear(); now = null; say(LINE); C.remove('hold'); cam(shelf); $('cam').offsetWidth; C.remove('kat'); cam(home); focusTo(objs[cat] ?? objs[0], 1500); }
   const turn = (id) => { nav(id, 'swap'); $('live').textContent = ''; shut([], true); now = id; later(() => show(id), 2650); };
   function object(k) { if (all(CATS[k]).length) { nav('@' + k); clear(); C.remove('hold'); return choose(k); } if (saying !== SOON) say(SOON); }
   const step = (d) => { const l = all(CATS[cat]); turn(l[(l.indexOf(now) + d + l.length) % l.length]); };
