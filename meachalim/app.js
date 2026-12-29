@@ -1,5 +1,6 @@
 import { G, Player, ready, make, stamp, pic, MAXF, PER, pages, frames } from './greet.js';
 import { DOCS, ADDR } from './docs.js';
+import { Curtain, BH } from './curtain.js';
 import { makeShop, CATS, inCat, nameOf, EX, LIKE } from './shop.js';
 /* ---------- שתי ההגדרות של החנות ---------- */
 /* הכתובת של מערכת ההזמנות, מהפריסה "אתר" (נגמרת ב-/exec). כל עוד היא ריקה, החנות היא הדגמה ושום דבר לא נשלח */
@@ -323,24 +324,44 @@ async function build() {
   busy = false;
 }
 
-/* הצד השני: מעטפה עם חותמת. לחיצה אחת, והסרטון יוצא ממנה עם קול */
+/* הצד השני: אותו וילון לבן כמו בחנות. נוגעים, הוא נפתח, והברכה מתחילה */
 const headOf = (id, who) => (G[id].solo ? 'הגיעה אליכם הזמנה' : G[id].self ? 'הגיע אליכם עדכון קטן' : who ? `${who}, הגיעה ברכה` : 'הגיעה ברכה');
-const envelope = () => el('button', { type: 'button', className: 'env', ariaLabel: 'לפתוח את המעטפה' }, el('span', { className: 'back' }), el('span', { className: 'flap' }), el('span', { className: 'front' }), Object.assign(new Image(), { className: 'wax', src: 'a/seal.webp', alt: '' }));
+const TAP = 'נוגעים, והווילון נפתח', ASK = [['ואתם,', 34], ['את מי תרגשו', 34], ['היום?', 34]];
+/* מה רקום על הוילון: למי, ומי מחכה מאחור */
+const sewn = (id, who, from) => (G[id].solo ? [['הגיעה אליכם', 40], ['הזמנה', 40]] : G[id].self ? [['הגיע אליכם', 40], ['עדכון קטן', 40]] : [...(who ? [[who + ',', 54]] : []), ['מחכה כאן משהו', 31], ['מאחורי הווילון', 31]]).concat(from && !G[id].solo ? [[from, 18]] : []);
+let vil;
+function veil() {
+  const cv = vil?.cv ?? el('canvas', { className: 'sheet' }), env = el('button', { type: 'button', className: 'env', ariaLabel: 'לפתוח את הווילון' }), pack = el('div', { className: 'pack' }), box = $('gb'); let rows = [];
+  if (!vil) { vil = { cv }; try { vil.c = new Curtain(cv, { still: calm, no: /nogl/.test(location.search) }); if (!vil.c.g) vil.c = null; } catch (e) { console.log('וילון', e.message); vil.c = null; } addEventListener('resize', () => vil.fit?.()); }
+  const q = vil.c, dye = () => q?.words((x) => { x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#000'; const W = Math.min(q.W, 420); let y = 150; rows.forEach(([t, n], i) => { let f = n * Math.min(1.35, W / 255); const set = () => (x.font = `${n > 50 ? 500 : 400} ${f}px Frank`); set(); while (x.measureText(t).width > W * .84 && f > 9) { f -= .5; set(); } if (i) y += f * (n < 20 ? 2.5 : 1.28); x.fillText(t, q.W / 2, y); }); });
+  /* הבד נחתך לפי צורת המסך, ולכן הקפלים לא נמתחים */
+  vil.fit = async () => {
+    if (!q || !cv.isConnected) return; const w = pack.clientWidth, h = pack.clientHeight; if (!w || !h) return; const im = new Image(); im.src = w / h < .78 ? 'a/vilon.webp' : 'a/vilon-r.webp'; await Promise.all([im.decode(), document.fonts.load('400 30px Frank', 'אבג')]).catch(() => {}); if (!im.naturalWidth || !cv.isConnected) return;
+    const k = document.createElement('canvas'), H = im.naturalHeight, W = Math.min(im.naturalWidth, H * w / h); k.width = W; k.height = H; k.getContext('2d').drawImage(im, (im.naturalWidth - W) / 2, 0, W, H, 0, 0, W, H); const u = w / h * BH; q.dress(k, u, u * .495, u * .4925); q.size(h * Math.min(devicePixelRatio || 1, 2) / BH); dye(); cv.classList.add('on');
+  };
+  cv.classList.remove('on'); if (q) { q.off = false; q.go(0, .01); } box.classList.toggle('flat', !q); pack.append(cv, env); if (!q) pack.prepend(el('i', { className: 'shl' }), el('i', { className: 'shl two' }));
+  const T = (f, ms) => { const me = turn; setTimeout(() => { if (me === turn) f(); }, calm ? 0 : ms); };
+  return { env, pack, say(r) { rows = r; dye(); }, fit: vil.fit,
+    open(f) { box.classList.remove('fin'); box.classList.add('open'); q?.go(1, 2); T(f, 1000); T(() => box.classList.add('out'), 2300); },
+    shut(f) { if (!box.classList.contains('out')) return; rows = ASK; dye(); box.classList.remove('out'); box.classList.add('shut'); q?.go(0, 1.9); T(() => { box.classList.remove('open', 'shut'); box.classList.add('fin'); f?.(); }, 1900); } };
+}
+/* מה שרואים כשהוילון נסגר: קודם כול לבחור ברכה */
+const mine2 = () => el('a', { className: 'btn', href: '#home', textContent: 'לבחור ברכה' });
 function gift(key) {
   if (key) return present(key); const r = ready4, box = $('gb'); if (!r) { location.hash = 'order'; return; }
-  const v = el('video', { src: r.u, playsInline: true, preload: 'auto' }), env = envelope();
-  const t = el('h2', { ariaLevel: '1', textContent: headOf(r.id, r.who) }), p = el('p', { className: 'big', textContent: 'לחצו על החותמת' }), end = el('div', { className: 'go after' }, el('button', { type: 'button', className: 'btn', textContent: 'לראות שוב', onclick: () => { v.currentTime = 0; v.play(); } }), el('a', { className: 'link', href: '#home', textContent: 'לשלוח ברכה משלכם' }));
-  box.className = 'gb'; box.replaceChildren(el('div', { className: 'hi' }, t, p), el('div', { className: 'pack' }, env, v), end);
-  env.onclick = () => { if (box.classList.contains('open')) return; box.classList.add('open'); v.play().then(() => { v.pause(); v.currentTime = 0; }).catch(() => {}); setTimeout(() => { box.classList.add('out'); }, calm ? 0 : 900); setTimeout(() => { v.currentTime = 0; v.controls = true; v.play().catch(() => {}); }, calm ? 0 : 1900); };
+  const v = el('video', { src: r.u, playsInline: true, preload: 'auto' }), z = veil(), { env, pack } = z, end = el('div', { className: 'go after', inert: true });
+  const show = () => z.open(() => { v.currentTime = 0; v.play().catch(() => {}); }), again = el('button', { type: 'button', className: 'btn two', textContent: 'לראות שוב', onclick: () => { end.inert = true; show(); } });
+  pack.prepend(v); end.replaceChildren(mine2(), again); box.className = box.classList.contains('flat') ? 'gb flat' : 'gb'; box.replaceChildren(pack, el('div', { className: 'hi' }, el('h2', { ariaLevel: '1', textContent: headOf(r.id, r.who) }), el('p', { textContent: TAP })), end); z.say(sewn(r.id, r.who, '')); z.fit();
+  v.onended = () => z.shut(() => { end.inert = false; }); env.onclick = () => { if (/open|fin/.test(box.className)) return; v.play().then(() => { v.pause(); v.currentTime = 0; }).catch(() => {}); show(); };
 }
 
 /* הברכה שנפתחת מהקישור במייל: #gift= ואחריו הקוד של ההזמנה.
    היא מתנגנת ישר בדף, עם המילים והקול, בכל טלפון. סרטון לשמירה נוצר רק אם מבקשים */
 let gp, held, turn = 0;
 async function present(key) {
-  const me = turn, box = $('gb'), t = el('h2', { ariaLevel: '1', textContent: 'הברכה בדרך אליכם' }), p = el('p', { className: 'big', textContent: 'עוד רגע היא כאן.' }), env = envelope(), pack = el('div', { className: 'pack' }, env), end = el('div', { className: 'go after', inert: true });
-  env.disabled = true; box.className = 'gb'; box.replaceChildren(el('div', { className: 'hi', role: 'status' }, t, p), pack, end);
-  const fail = (m, retry) => { box.className = 'gb no'; pack.remove(); t.textContent = retry ? 'הברכה לא נפתחה' : 'אין כאן ברכה פתוחה'; p.textContent = m; end.className = 'go'; end.inert = false; end.replaceChildren(...[retry ? el('button', { type: 'button', className: 'btn', textContent: 'לנסות שוב', onclick: route }) : null, el('a', { className: 'link', target: '_blank', rel: 'noopener', href: wa('היי, יש לי שאלה על ברכה שהגיעה במייל'), textContent: 'לכתוב לנו בוואטסאפ' }), el('a', { className: 'link', href: '#home', textContent: 'לאתר מאחלים בקליק' })].filter(Boolean)); };
+  const me = turn, box = $('gb'), t = el('h2', { ariaLevel: '1', textContent: 'הברכה בדרך אליכם' }), p = el('p', { textContent: 'עוד רגע היא כאן.' }), z = veil(), { env, pack } = z, end = el('div', { className: 'go after', inert: true });
+  env.disabled = true; box.className = box.classList.contains('flat') ? 'gb flat' : 'gb'; box.replaceChildren(pack, el('div', { className: 'hi', role: 'status' }, t, p), end); z.say([['הברכה', 40], ['בדרך אליכם', 40]]); z.fit();
+  const fail = (m, retry) => { box.className = 'gb no'; pack.remove(); if (vil?.c) vil.c.off = true; t.textContent = retry ? 'הברכה לא נפתחה' : 'אין כאן ברכה פתוחה'; p.textContent = m; end.className = 'go'; end.inert = false; end.replaceChildren(...[retry ? el('button', { type: 'button', className: 'btn', textContent: 'לנסות שוב', onclick: route }) : null, el('a', { className: 'link', target: '_blank', rel: 'noopener', href: wa('היי, יש לי שאלה על ברכה שהגיעה במייל'), textContent: 'לכתוב לנו בוואטסאפ' }), el('a', { className: 'link', href: '#home', textContent: 'לאתר מאחלים בקליק' })].filter(Boolean)); };
   if (!API) return fail('הקישור הזה עוד לא פעיל.');
   let r; const got = {};
   try {
@@ -350,13 +371,14 @@ async function present(key) {
   if (me !== turn) return;
   held ??= { ...pic }; Object.assign(pic, { logo: null, photo: null, voice: null }, got);
   const s = { who: String(r.who ?? ''), from: String(r.from ?? ''), msg: String(r.msg ?? ''), f: r.f ?? {}, wishes: r.wishes ?? [] }, scr = el('div'), W = 720, vo = got.voice && new Audio(got.voice.url), at = G[r.id].voice ?? 2.4; let on = false;
-  /* בסוף הסרטון נחתמת החותמת, כמו בסרטון שנשמר */
-  const seal = () => { const g = gp, l = el('canvas', { width: W, height: W * 16 / 9 }), q = l.getContext('2d'), t0 = performance.now(); q.drawImage(g.v, 0, 0, l.width, l.height); q.drawImage(g.c, 0, 0); g.stop(); const step = () => { if (g !== gp || g.intro) return; const n = calm ? 59 : Math.min(59, Math.floor((performance.now() - t0) / 1000 * 24)); stamp(g.x, W, l, n); if (n < 59) requestAnimationFrame(step); }; requestAnimationFrame(step); };
-  const g = gp = new Player(scr, r.id, () => s, { w: W, end: seal }); g.v.preload = 'auto'; pack.append(scr);
+  const shut = () => { if (me === turn) z.shut(() => { end.inert = false; }); };
+  /* בסוף הסרטון נחתמת החותמת, כמו בסרטון שנשמר, ואז הוילון נסגר */
+  const seal = () => { const g = gp, l = el('canvas', { width: W, height: W * 16 / 9 }), q = l.getContext('2d'), t0 = performance.now(); q.drawImage(g.v, 0, 0, l.width, l.height); q.drawImage(g.c, 0, 0); g.stop(); const step = () => { if (g !== gp || g.intro) return; const n = calm ? 59 : Math.min(59, Math.floor((performance.now() - t0) / 1000 * 24)); stamp(g.x, W, l, n); if (n < 59) requestAnimationFrame(step); else setTimeout(shut, calm ? 0 : 500); }; requestAnimationFrame(step); };
+  const g = gp = new Player(scr, r.id, () => s, { w: W, end: seal }); g.v.preload = 'auto'; pack.prepend(el('i', { className: 'far', style: `background-image:url(a/${r.id}.jpg)` }), scr);
   /* הקול מתנגן מנגן שנפתח כבר בלחיצה, אחרת טלפונים חוסמים אותו */
   let said; if (vo) { vo.onended = () => (g.v.volume = 1); g.v.addEventListener('timeupdate', () => { if (g.intro && !said && g.v.currentTime >= at) { said = true; g.v.volume = .26; vo.play().catch(() => {}); } }); }
   const start = () => { on = true; vo?.pause(); g.whole(); if (vo) { said = false; vo.currentTime = 0; g.say = vo; } };
-  const own = el('a', { className: 'link', href: '#home', textContent: 'לשלוח ברכה משלכם' }), url = location.origin + location.pathname + '#gift=' + key, again = el('button', { type: 'button', className: 'btn', textContent: 'לראות שוב', onclick: start });
+  const own = mine2(), url = location.origin + location.pathname + '#gift=' + key, again = el('button', { type: 'button', className: 'btn two', textContent: 'לראות שוב', onclick: () => { end.inert = true; z.open(start); } });
   const share = el('button', { type: 'button', className: 'btn two', textContent: 'לשלוח את הקישור', onclick: () => { const m = headOf(r.id, s.who); navigator.share ? navigator.share({ text: m, url }).catch(() => {}) : window.open('https://wa.me/?text=' + encodeURIComponent(m + '\n' + url), '_blank', 'noopener'); } });
   const keep = el('button', { type: 'button', className: 'btn two', textContent: 'להכין סרטון לשמירה', onclick: async () => {
     if (busy) return; busy = true; g.stop(); const fill = el('i'); end.replaceChildren(el('p', { textContent: 'מכינים את הסרטון. נא להשאיר את הדף פתוח.' }), el('div', { className: 'bar', role: 'progressbar' }, fill));
@@ -364,9 +386,15 @@ async function present(key) {
       const b = await make(r.id, s, (x) => (fill.style.width = x * 100 + '%')); if (me !== turn) return; const f = new File([b], 'beracha.mp4', { type: 'video/mp4' }), u = URL.createObjectURL(b); scr.replaceWith(el('video', { src: u, controls: true, playsInline: true, preload: 'auto' }));
       end.replaceChildren(...[el('a', { className: 'btn', href: u, download: 'ברכה.mp4', textContent: 'לשמור את הסרטון' }), navigator.canShare?.({ files: [f] }) ? el('button', { type: 'button', className: 'btn two', textContent: 'לשלוח את הסרטון', onclick: () => navigator.share({ files: [f] }).catch(() => {}) }) : null, share, own].filter(Boolean));
     } catch (x) { console.error(x); if (me === turn) end.replaceChildren(el('p', { className: 'err', role: 'alert', textContent: 'הדפדפן הזה לא יודע לשמור את הסרטון. פתחו את הקישור בכרום במחשב, או כתבו לנו ונשלח לכם אותו.' }), again, share, own); } finally { busy = false; } } });
-  t.textContent = headOf(r.id, s.who); p.textContent = 'לחצו על החותמת'; env.disabled = false; end.replaceChildren(again, keep, share, own, el('p', { textContent: 'הקישור פתוח 7 ימים. כדאי לשמור את הסרטון.' }));
-  env.onclick = () => { if (box.classList.contains('open')) return; box.classList.add('open'); end.inert = false; g.v.muted = false; for (const m of [g.v, vo]) m?.play().then(() => { if (!on) { m.pause(); m.currentTime = 0; } }).catch(() => {}); setTimeout(() => box.classList.add('out'), calm ? 0 : 900); setTimeout(() => { if (g === gp) start(); }, calm ? 0 : 1900); };
+  t.textContent = headOf(r.id, s.who); p.textContent = TAP; z.say(sewn(r.id, s.who, s.from)); env.disabled = false; end.replaceChildren(own, keep, share, again, el('p', { textContent: 'הקישור פתוח 7 ימים. כדאי לשמור את הסרטון.' }));
+  env.onclick = () => { if (/open|fin/.test(box.className)) return; g.v.muted = false; for (const m of [g.v, vo]) m?.play().then(() => { if (!on) { m.pause(); m.currentTime = 0; } }).catch(() => {}); z.open(() => { if (g === gp) start(); }); };
 }
+
+/* ---------- ההזמנות המונפשות: אולם משלהן, בנפרד מהברכות. מזמינים בהודעה ---------- */
+const HZ = [['ner', 'הנר מתעצבן', 'יום הולדת לילדים'], ['mak', 'מי אכל את העוגה?', 'יום הולדת לילדים'], ['bar', 'אבא הבטיח לדבר קצר', 'בר מצווה'], ['bri', 'החסידה סיימה משמרת', 'ברית'], ['shh', 'מסיבת הפתעה', 'יום הולדת למבוגרים']];
+{ const d = $('hzd'), v = d.querySelector('video'), [a, x] = [d.querySelector('a'), d.querySelector('button')];
+  $('hzl').append(...HZ.map(([id, n, o]) => el('li', {}, el('button', { type: 'button', onclick: () => { d.querySelector('h3').textContent = n; d.querySelector('p').textContent = 'הזמנה ל' + o; a.href = wa(`היי, ראיתי באתר את ההזמנה המונפשת "${n}" ל${o}. אשמח לפרטים`); v.poster = `a/h/${id}.jpg`; v.src = `a/h/${id}.mp4`; d.showModal(); v.play().catch(() => {}); } }, el('i', {}, Object.assign(new Image(), { src: `a/h/${id}.jpg`, alt: '', width: 540, height: 960, loading: 'lazy' })), el('b', { textContent: n }), el('span', { textContent: o }), el('span', { className: 'vh', textContent: ', לצפייה בסרטון' })))));
+  d.onclose = () => { v.pause(); v.removeAttribute('src'); v.load(); }; x.onclick = () => d.close(); d.onclick = (e) => { if (e.target === d) d.close(); }; }
 
 /* מעבר בין המסכים */
 /* ביטול מהקישור שבמייל: #bitul= ואחריו הקוד. הביטול קורה רק אחרי לחיצה על הכפתור */
@@ -404,7 +432,7 @@ const V = { order, friend, done, gift, bitul, hasara };
 function route() {
   const [h, key] = location.hash.slice(1).split('='), kid = h?.startsWith('k-') && inCat(h.slice(2)) >= 0 ? h.slice(2) : '', ci = CATS.findIndex((c) => c.key === h && c.g.length), k = V[h] ? h : 'home', now = kid || (ci >= 0 ? '@' + ci : '');
   document.querySelector('#order .top .link').href = '#' + CATS[inCat(S.id)].key;
-  if (rec) rec.stop(); turn++; gp?.stop(); gp = null; if (held) { Object.assign(pic, held); held = null; } if (k !== 'gift') $('gb').replaceChildren(); for (const i of ['home', 'order', 'friend', 'done', 'gift']) $(i).hidden = i !== (k === 'bitul' || k === 'hasara' ? 'done' : k);
+  if (rec) rec.stop(); turn++; if (vil?.c) vil.c.off = true; gp?.stop(); gp = null; if (held) { Object.assign(pic, held); held = null; } if (k !== 'gift') $('gb').replaceChildren(); for (const i of ['home', 'order', 'friend', 'done', 'gift']) $(i).hidden = i !== (k === 'bitul' || k === 'hasara' ? 'done' : k);
   [ed, fp].forEach((p) => p?.stop()); if (fp) fp.o.full = true; if (dlg.open) dlg.close();
   if (k === 'home') { const part = !now && h && !['home', 'berachot'].includes(h) && !Object.hasOwn(DOCS, h) && $(h); shop.wake(now || null); pals?.paint(); if (part) part.scrollIntoView(); else if (now || scrollY > innerHeight || !Object.hasOwn(DOCS, h ?? '')) scrollTo(0, 0); }
   else { shop.sleep(); V[k](key); scrollTo(0, 0); if (!calm) (k === 'order' ? ed : k === 'friend' ? fp : null)?.play(); }
