@@ -213,7 +213,7 @@ async function place() {
   const q = JSON.stringify({ do: 'order', id, who: g.self || g.solo ? '' : S.who.trim(), from: d.from, msg: d.msg ?? '', f: Object.fromEntries((g.fields ?? []).map(([n, , v]) => [n, S.f[n] ?? (n === 'kid' ? v : '')])), wishes: g.group ? S.wishes.slice(0, MAXF).map((w) => ({ n: w.n, t: w.t })) : [], ...(g.group && S.ring && { ring: S.ring.own }), mail: S.mail.trim(), tel: S.tel, ...(join && { club: true }), ...(off && { code: off.code }), terms: true, src: source(), api: API, files, ...(TRY && { test: TRY }) });
   /* אותה הזמנה בלחיצה חוזרת מקבלת את אותו סימן, וכך היא לא נרשמת פעמיים */
   if (sent?.q !== q) sent = { q, cid: [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('') };
-  const r = await call(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: q.slice(0, -1) + ',"cid":"' + sent.cid + '"}' }, 90000, 'התשובה מתעכבת. לחצו שוב, וההזמנה לא תירשם פעמיים.');
+  const r = await call(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: q.slice(0, -1) + ',"cid":"' + sent.cid + (S.by === 'bit' ? '","by":"bit"}' : '"}') }, 90000, 'התשובה מתעכבת. לחצו שוב, וההזמנה לא תירשם פעמיים.');
   if (!r.ok || !r.no) throw mine('ההזמנה לא נרשמה. לחצו שוב בעוד רגע.', true);
   const again = S.last?.no === r.no; return [{ no: r.no, price: r.price, full: r.full, test: !!r.test, hand: !!r.hand, wait: !!r.wait, pk: r.pk, id, mail: S.mail.trim() }, again ? '' : r.pay, again];
 }
@@ -243,9 +243,9 @@ function checkout() {
   const okMail = () => { const at = mail.value.trim(); if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(at)) return 'חסר מייל תקין.'; if (/\.(con|cmo|comm|co\.li)$|@(gmial|gmal|gamil|gmai)\./i.test(at)) return 'נראה שיש טעות במייל. בדקו אותו שוב.'; return ''; };
   /* מועדון: סימון חופשי, תמיד מתחיל ריק */
   join = false; const club = el('input', { type: 'checkbox', id: 'cn', onchange: () => { join = club.checked; } });
-  const payText = () => (TRY ? 'לשלוח הזמנת ניסוי' : `לתשלום מאובטח, ${less(g)} ₪`), sum = el('strong', {}), was0 = el('s', { hidden: true }), note = el('p', { role: 'status', id: 'cs' }), told = (t, no) => { note.textContent = t; note.className = no ? 'err' : ''; held(t, note); };
+  const payText = () => (TRY ? 'לשלוח הזמנת ניסוי' : `לשלם בכרטיס אשראי, ${less(g)} ₪`), bitText = () => `לשלם בביט, ${less(g)} ₪`, sum = el('strong', {}), was0 = el('s', { hidden: true }), note = el('p', { role: 'status', id: 'cs' }), told = (t, no) => { note.textContent = t; note.className = no ? 'err' : ''; held(t, note); };
   const held = (t, box) => { const n = /שמור להזמנה (\d+)/.exec(t)?.[1]; if (n && S.last?.wait && String(S.last.no) === n) box.append(el('button', { type: 'button', className: 'btn two wide', id: 'cl', textContent: `לשלם על הזמנה ${n}`, onclick: () => { dlg.close(); location.hash = 'done'; } })); };
-  const price = () => { sum.textContent = less(g) + ' ₪'; was0.hidden = !off; was0.textContent = cost(g) + ' ₪'; if (!sending) go.textContent = payText(); };
+  const price = () => { sum.textContent = less(g) + ' ₪'; was0.hidden = !off; was0.textContent = cost(g) + ' ₪'; if (!sending) { go.textContent = payText(); bit.textContent = bitText(); } };
   const kod = el('input', { id: 'ck', maxLength: 24, dir: 'ltr', autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, value: off?.code ?? '', oninput: () => { if (off) { off = null; price(); } told(''); }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); test.click(); } } });
   const test = el('button', { type: 'button', className: 'btn two', id: 'cb', textContent: 'לבדוק', onclick: async () => {
     if (test.disabled || sending) return; const code = kod.value.trim().toUpperCase().replace(/[\s-]/g, ''), at = mail.value.trim().toLowerCase(); if (!code) { told('כתבו את הקוד.', true); return kod.focus(); } if (okMail()) { told('קודם כתבו למעלה את המייל שאליו קיבלתם את הקוד.', true); return mail.focus(); }
@@ -253,15 +253,16 @@ function checkout() {
     try { if (!API) throw mine('הקוד נבדק רק באתר הפעיל.'); const r = await post({ do: 'code', code, mail: at, ...(TRY && { test: TRY }) }); if (!r.ok || !(r.percent > 0 && r.percent < 100)) throw mine('הקוד לא מתאים.'); if (kod.value.trim().toUpperCase().replace(/[\s-]/g, '') !== code || mail.value.trim().toLowerCase() !== at) told(''); else { off = { code, mail: at, percent: r.percent }; told(`הקוד התקבל, ${r.percent}% הנחה.`); } }
     catch (x) { if (!x.user) console.error(x); told(x.user ? x.message : 'משהו השתבש. לחצו שוב בעוד רגע.', true); } finally { test.disabled = false; price(); } } });
   const kbox = el('div', { className: 'kod', hidden: !off }, el('label', { className: 'l', htmlFor: 'ck', textContent: 'קוד ההנחה' }), kod, test), kopen = el('button', { type: 'button', className: 'link', id: 'co', textContent: 'יש לי קוד הנחה', ariaExpanded: String(!!off), onclick: () => { kbox.hidden = !kbox.hidden; kopen.setAttribute('aria-expanded', !kbox.hidden); if (!kbox.hidden) kod.focus(); } });
-  const go = el('button', { className: 'btn wide', textContent: payText(), onclick: async () => {
+  const buy = async (by) => {
     if (sending) return; const m = okMail(); if (m) return bad(m, mail); if (!/^(\+?972|0)5\d{8}$/.test(tel.value.replace(/[\s-]/g, ''))) return bad('חסר מספר נייד תקין.', tel);
     if (!terms.checked) return bad('כדי להמשיך, סמנו שקראתם ואישרתם את התקנון.', terms);
     if (!API) return bank(g);
-    const was = go.textContent, slow = setTimeout(() => { wait.hidden = false; }, 8000), lock = [go, mail, tel, terms, club, kod, test]; sending = true; err.hidden = true; lock.forEach((x) => (x.disabled = true)); go.textContent = 'שולחים את ההזמנה';
-    try { const [o, pay, again] = await place(); S.last = o; S.ring = null; if (!o.wait) clean(); save(); next = !o.wait ? '' : /^https:\/\//.test(pay) ? pay : again ? 'open' : 'shut'; location.hash = 'done'; } catch (x) { if (!x.user) console.error(x); bad(x.user ? x.message : 'משהו השתבש. לחצו שוב בעוד רגע.'); if (off && /קוד/.test(x.message)) { off = null; told(''); } } finally { clearTimeout(slow); sending = false; wait.hidden = true; lock.forEach((x) => (x.disabled = false)); go.textContent = was; price(); } } });
+    S.by = by; const slow = setTimeout(() => { wait.hidden = false; }, 8000), lock = [go, bit, mail, tel, terms, club, kod, test]; sending = true; err.hidden = true; lock.forEach((x) => (x.disabled = true)); (by ? bit : go).textContent = 'שולחים את ההזמנה';
+    try { const [o, pay, again] = await place(); S.last = o; S.ring = null; if (!o.wait) clean(); save(); next = !o.wait ? '' : /^https:\/\//.test(pay) ? pay : again ? 'open' : 'shut'; location.hash = 'done'; } catch (x) { if (!x.user) console.error(x); bad(x.user ? x.message : 'משהו השתבש. לחצו שוב בעוד רגע.'); if (off && /קוד/.test(x.message)) { off = null; told(''); } } finally { clearTimeout(slow); sending = false; wait.hidden = true; lock.forEach((x) => (x.disabled = false)); price(); } };
+  const go = el('button', { type: 'button', className: 'btn wide', id: 'gc1', textContent: payText(), onclick: () => buy('') }), bit = el('button', { type: 'button', className: 'btn two wide', id: 'gb1', textContent: bitText(), hidden: !!TRY, onclick: () => buy('bit') });
   say(dlg, el('h3', { ariaLevel: '2', textContent: 'עוד רגע זה מוכן' }), el('div', { className: 'sum' }, el('span', { textContent: `${nameOf(S.id)}${g.self || g.solo ? '' : ', ל' + S.who}` }), el('span', { className: 'px' }, was0, ' ', sum)), field('לאיזה מייל לשלוח את הברכה?', mail), field('מספר נייד, אם נצטרך לשאול משהו', tel), el('div', {}, kopen, kbox, note), el('label', { className: 'ok' }, club, el('span', { textContent: 'אני רוצה להצטרף למועדון ולקבל במייל עדכונים ומבצעים. אחרי ההזמנה מקבלים קוד ל-10% הנחה על הקנייה הבאה. אפשר להסיר את עצמכם בכל רגע.' })),
     el('label', { className: 'ok' }, terms, el('span', {}, 'קראתי ואישרתי את ', el('a', { href: '#takanon', textContent: 'התקנון', onclick: (e) => { e.preventDefault(); doc('takanon', over); } }))), err,
-    go, wait, el('p', { textContent: TRY ? 'ניסוי בלי תשלום. הברכה תישלח רק למייל של מיטל.' : API ? 'הברכה יוצאת אליכם אחרי התשלום. אפשר לבטל עד 10 דקות מרגע ההזמנה.' : 'משלמים בכרטיס אשראי. אפשר לבטל עד 10 דקות מרגע ההזמנה.', style: 'text-align:center' })); price();
+    go, bit, wait, el('p', { textContent: TRY ? 'ניסוי בלי תשלום. הברכה תישלח רק למייל של מיטל.' : API ? 'הברכה יוצאת אליכם אחרי התשלום. אפשר לבטל עד 10 דקות מרגע ההזמנה.' : 'משלמים בכרטיס אשראי או בביט. אפשר לבטל עד 10 דקות מרגע ההזמנה.', style: 'text-align:center' })); price();
 }
 const bank = (g) => say2(el('h3', { ariaLevel: '2', textContent: 'כאן נפתח דף התשלום' }), el('p', { textContent: `הלקוחה עוברת לדף המאובטח של חברת הסליקה ומשלמת ${less(g)} ₪. פרטי הכרטיס נשארים שם, והקבלה יוצאת אליה לבד.` }), el('button', { className: 'btn wide', textContent: 'להמשיך בהדגמה, בלי לשלם', onclick: () => { dlg.close(); location.hash = 'done'; } }));
 const say2 = (...k) => dlg.replaceChildren(...k);
@@ -283,25 +284,26 @@ function placed() {
     : o.test ? show('הזמנת הניסוי נרשמה', P((o.st ? 'תשלום הניסיון התקבל. ' : 'אין בה תשלום. ') + 'הסוכן בודק אותה תוך רבע שעה, בשעות הפעילות, ואז היא מחכה לאישור במסך הניהול.'), P('אחרי האישור הברכה מגיעה למייל של מיטל.'), fix(o.id), more())
     : show('התשלום התקבל', P(`תודה! הברכה תגיע ${o.id === 'photo' ? 'תוך יום עסקים אחד' : SOON} למייל `, to(), '.'), ...(o.hand ? [P('לפני השליחה אני עוברת על הברכה בעצמי, שהכול יהיה מושלם. מיטל')] : []), fix(o.id), more());
   if (!o.wait && (o.st || o.test)) return last();
-  const pay = (t, fresh) => { const b = el('button', { type: 'button', className: 'btn wide', textContent: t, onclick: () => open(b, fresh) }); return b; };
+  const pay = (t, fresh, by = '') => { const b = el('button', { type: 'button', className: by ? 'btn two wide' : 'btn wide', textContent: t, onclick: () => open(b, fresh, by) }); return b; };
+  const pays = (fresh) => [pay(`לשלם בכרטיס אשראי, ${o.price} ₪`, fresh), pay(`לשלם בביט, ${o.price} ₪`, fresh, 'bit')];
   /* מבקשים דף תשלום. השרת בודק קודם אם כבר שולם, כדי שאף אחד לא ישלם פעמיים */
-  const open = async (b, fresh) => {
+  const open = async (b, fresh, by) => {
     if (b?.disabled) return; if (b) { b.disabled = true; b.textContent = 'פותחים את דף התשלום'; } let why = '';
-    try { const r = await askPay(o, { open: true, fresh }); if (settled(r.st)) return; if (me !== turn) return; if (/^https:\/\//.test(r.pay)) return leave(r.pay); } catch (x) { if (!x.user) console.error(x); else why = x.message; }
+    try { const r = await askPay(o, { open: true, fresh, ...(by && { by }) }); if (settled(r.st)) return; if (me !== turn) return; if (/^https:\/\//.test(r.pay)) return leave(r.pay); } catch (x) { if (!x.user) console.error(x); else why = x.message; }
     if (me === turn) shut(why);
   };
   const leave = (u) => { delete o.back; save(); show('עוברים לדף התשלום', P('הדף לא נפתח לבד? לחצו כאן.'), el('a', { className: 'btn wide', href: u, textContent: `לתשלום מאובטח, ${o.price} ₪` })); location.href = u; };
-  const shut = (why) => show('דף התשלום לא נפתח', P('ההזמנה שמורה אצלנו, והיא עוד לא שולמה. לא צריך לכתוב הכול מחדש.'), ...(why ? [P(why)] : []), pay('לנסות שוב', true), P('אחרי התשלום הברכה תגיע למייל ', to(), '.'), help());
+  const shut = (why) => show('דף התשלום לא נפתח', P('ההזמנה שמורה אצלנו, והיא עוד לא שולמה. לא צריך לכתוב הכול מחדש.'), ...(why ? [P(why)] : []), ...pays(true), P('אחרי התשלום הברכה תגיע למייל ', to(), '.'), help());
   /* חזרו מדף התשלום: שואלים את השרת שוב ושוב, עד 40 שניות */
   const check = async () => {
     show('בודקים את התשלום', P('זה לוקח כמה שניות. נא להשאיר את הדף פתוח.'));
     for (let t0 = Date.now(), n = 0; n < 9 && Date.now() - t0 < 4e4; n++) { if (n) await new Promise((ok) => setTimeout(ok, 4500)); if (me !== turn) return; try { if (settled((await askPay(o)).st)) return; } catch (x) { if (!x.user) console.error(x); } }
     if (me !== turn) return;
-    show('עוד לא קיבלנו אישור על התשלום', P('לפעמים זה לוקח כמה דקות. אם שילמתם, לא משלמים שוב. ברגע שהאישור יגיע, נשלח מייל אל ', to(), '.'), el('button', { type: 'button', className: 'btn wide', textContent: 'לבדוק שוב', onclick: check }), el('button', { type: 'button', className: 'link', textContent: 'לא שילמתי. לחזור לדף התשלום', onclick: (e) => open(e.target, true) }), help());
+    show('עוד לא קיבלנו אישור על התשלום', P('לפעמים זה לוקח כמה דקות. אם שילמתם, לא משלמים שוב. ברגע שהאישור יגיע, נשלח מייל אל ', to(), '.'), el('button', { type: 'button', className: 'btn wide', textContent: 'לבדוק שוב', onclick: check }), el('button', { type: 'button', className: 'link', textContent: 'לא שילמתי. לחזור לדף התשלום', onclick: () => show('נשאר רק לשלם', P('ההזמנה שמורה אצלנו. בוחרים איך לשלם.'), ...pays(true), help()) }), help());
   };
-  if (act === 'shut') return shut(); if (act === 'open') { show('פותחים את דף התשלום'); return open(); } if (act) return leave(act); if (o.back === 'ok') return check();
-  if (o.back) show('התשלום לא הושלם', P('ההזמנה שמורה אצלנו, והיא עוד לא שולמה. אפשר לנסות שוב, גם בכרטיס אחר.'), pay('לנסות שוב', true), help());
-  else show('נשאר רק לשלם', ...(o.full > o.price ? [P(`המחיר אחרי ההנחה: ${o.price} ₪ במקום ${o.full} ₪.`)] : []), P('ההזמנה שמורה אצלנו, והיא עוד לא שולמה. אחרי התשלום הברכה תגיע למייל ', to(), '.'), pay(`לתשלום מאובטח, ${o.price} ₪`), fix(o.id), help());
+  if (act === 'shut') return shut(); if (act === 'open') { show('פותחים את דף התשלום'); return open(null, false, S.by); } if (act) return leave(act); if (o.back === 'ok') return check();
+  if (o.back) show('התשלום לא הושלם', P('ההזמנה שמורה אצלנו, והיא עוד לא שולמה. אפשר לנסות שוב, גם בכרטיס אחר או בביט.'), ...pays(true), help());
+  else show('נשאר רק לשלם', ...(o.full > o.price ? [P(`המחיר אחרי ההנחה: ${o.price} ₪ במקום ${o.full} ₪.`)] : []), P('ההזמנה שמורה אצלנו, והיא עוד לא שולמה. אחרי התשלום הברכה תגיע למייל ', to(), '.'), ...pays(), fix(o.id), help());
   askPay(o).then((r) => settled(r.st)).catch(() => {}); // אולי כבר שולם, למשל אם הדף נסגר באמצע
 }
 function done() {
