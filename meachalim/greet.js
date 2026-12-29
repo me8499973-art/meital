@@ -236,6 +236,8 @@ export function draw(ctx, W, id, f, s, full) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 /* נגן: סרטון בלי מילים, ומעליו קנבס עם המילים */
+/* בלי צלילים בברכות (מיטל, 29.12). נשמע רק קול שהלקוחה הקליטה בעצמה. true מחזיר את הפסקול */
+export const SND = false;
 const seal = new Image(); seal.src = 'a/logo.png';
 /* סימן המים של הטיוטה: החותם באמצע, עד התשלום */
 const mark = (x, w, at) => { const c = w / 2, y = w * at, r = w * .19; x.save(); x.globalAlpha = .5; x.fillStyle = '#FBF7EF'; x.beginPath(); x.arc(c, y, r, 0, 7); x.fill(); x.globalAlpha = .75; x.drawImage(seal, seal.width * .57, seal.height * .18, seal.width * .19, seal.height * .62, c - r, y - r * 1.03, r * 2, r * 2.06); x.globalAlpha = .85; x.fillStyle = '#6B4F1B'; x.font = `700 ${w * .036}px Heebo`; x.textAlign = 'center'; x.fillText('לפני תשלום', c, y + r * .66); x.restore(); };
@@ -249,7 +251,7 @@ export class Player {
   set(id) { if (this.id === id) return this.paint(1); const was = live.has(this); this.stop(); this.id = id; this.im.src = `a/${id}.jpg`; this.v.src = `a/${id}${this.o.w && this.o.w < 400 ? '-s' : ''}.mp4`; this.paint(1); if (was) this.play(); }
   paint() { const more = this.intro ? pages(this.id, this.get(this.id)) - 2 : 0, left = more > (this.lap || 0); if (left && this.v.currentTime * FPS > LOOP - 4) { this.lap = (this.lap || 0) + 1; this.v.currentTime = (LOOP - SEG) / FPS; } const f0 = Math.floor(this.v.currentTime * FPS), f = !this.el.classList.contains('run') ? 339 : this.lap && this.intro ? LOOP + (this.lap - 1) * SEG + Math.min(SEG - 1, Math.max(0, f0 - LOOP + SEG)) : f0; if (this.o.full && this.v.currentTime < 6.2 && !this.v.seeking && this.v.readyState > 1 && !this.intro) this.v.currentTime = 6.3; if (this.intro && pic.voice && !this.say && this.v.currentTime >= voiceAt(this.id)) { this.say = new Audio(pic.voice.url); this.say.onended = () => (this.v.volume = 1); this.v.volume = .26; this.say.play().catch(() => {}); } if (this.intro && !left && this.v.currentTime > 13.8) { this.intro = false; this.v.muted = true; this.o.end?.(); } this.x.clearRect(0, 0, this.c.width, this.c.height); draw(this.x, this.c.width, this.id, f, this.get(this.id), this.o.full && !this.intro); if (this.o.mark && seal.complete) mark(this.x, this.c.width, G[this.id].mark ?? 1.06); }
   play() { if (this.o.skip && this.v.currentTime < 1) this.v.currentTime = this.o.skip; live.add(this); if (!on) { on = true; requestAnimationFrame(loop); } this.v.play().catch(() => {}); }
-  whole() { this.hush(); this.lap = 0; this.intro = true; this.v.currentTime = 0; this.v.muted = false; this.play(); }
+  whole() { this.hush(); this.lap = 0; this.intro = true; this.v.currentTime = 0; this.v.muted = !SND; this.play(); }
   hush() { this.say?.pause(); this.say = null; this.v.volume = 1; }
   stop() { live.delete(this); this.hush(); this.lap = 0; this.intro = false; this.v.muted = true; this.v.pause(); this.el.classList.remove('run'); }
 }
@@ -266,14 +268,16 @@ export function stamp(x, W, last, n) {
 }
 /* הפסקול: המוזיקה, הקול של השולחת, ומכת החותמת. המוזיקה נחלשת כשמדברים */
 async function sound(id, blob, all) {
+  if (!SND && !pic.voice) return null;
   const rate = 48000, D = (all - 1 + END) / FPS, o = new OfflineAudioContext(2, Math.ceil(D * rate), rate), dec = async (b) => o.decodeAudioData(await b.arrayBuffer()), play = (buf, t, to) => { const s = o.createBufferSource(); s.buffer = buf; s.connect(to); s.start(t); return s; };
-  const mus = o.createGain(); mus.connect(o.destination); const tune = await dec(blob);
+  const mus = o.createGain(); mus.connect(o.destination); const tune = SND ? await dec(blob) : o.createBuffer(2, 1, rate);
   /* סרטון ארוך: המנגינה חוזרת בנקודה שבה היא דומה לעצמה, ונחלשת בסוף */
-  if (all <= N) play(tune, 0, mus); else { const A = .7, Z = 11.4, X = .16, end = (all - 1) / FPS, out = o.createGain(); out.connect(mus); out.gain.setValueAtTime(1, end - 1.4); out.gain.linearRampToValueAtTime(0, end);
+  if (all <= N || !SND) play(tune, 0, mus); else { const A = .7, Z = 11.4, X = .16, end = (all - 1) / FPS, out = o.createGain(); out.connect(mus); out.gain.setValueAtTime(1, end - 1.4); out.gain.linearRampToValueAtTime(0, end);
     for (let t = 0, a = 0; t < end; ) { const q = o.createBufferSource(), v = o.createGain(), len = Z - a; q.buffer = tune; v.gain.setValueAtTime(a ? 0 : 1, t); if (a) v.gain.linearRampToValueAtTime(1, t + X); v.gain.setValueAtTime(1, t + len); v.gain.linearRampToValueAtTime(0, t + len + X); q.connect(v).connect(out); q.start(t, a, len + X); t += len; a = A; } }
   if (pic.voice) { const b = await dec(pic.voice.blob), t = voiceAt(id), len = Math.min(b.duration, 13.6 - t); let top = .01; for (const v of b.getChannelData(0)) { const m = Math.abs(v); if (m > top) top = m; }
     const lo = o.createBiquadFilter(); lo.type = 'highpass'; lo.frequency.value = 90; const co = o.createDynamicsCompressor(); co.threshold.value = -20; co.ratio.value = 3; const vo = o.createGain(); vo.gain.setValueAtTime(0, t); vo.gain.linearRampToValueAtTime(.8 / top, t + .06); vo.gain.setValueAtTime(.8 / top, t + len - .12); vo.gain.linearRampToValueAtTime(0, t + len); play(b, t, lo); lo.connect(co).connect(vo).connect(o.destination);
     mus.gain.setValueAtTime(1, Math.max(0, t - .5)); mus.gain.linearRampToValueAtTime(.26, t); mus.gain.setValueAtTime(.26, t + len); mus.gain.linearRampToValueAtTime(1, t + len + .5); }
+  if (!SND) return o.startRendering();
   const T = (all - 1 + HIT) / FPS, tone = (f, to, g, d) => { const s = o.createOscillator(), v = o.createGain(); s.frequency.setValueAtTime(f, T); s.frequency.exponentialRampToValueAtTime(to, T + d); v.gain.setValueAtTime(g, T); v.gain.exponentialRampToValueAtTime(.0005, T + d); s.connect(v).connect(o.destination); s.start(T); s.stop(T + d); };
   tone(118, 46, .62, .32); tone(236, 90, .16, .14); [1568, 2093, 2637].forEach((f) => tone(f, f, .018, 1.1));
   const nb = o.createBuffer(1, rate * .09, rate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / 700); const nf = o.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 1500; const ng = o.createGain(); ng.gain.value = .3; play(nb, T, nf); nf.connect(ng).connect(o.destination);
@@ -284,9 +288,8 @@ export async function make(id, s, tick) {
   const M = await import('./a/mediabunny.min.mjs'), blob = await fetch(`a/${id}.mp4`).then((r) => r.blob()); await wax.decode().catch(() => {});
   const input = new M.Input({ formats: M.ALL_FORMATS, source: new M.BlobSource(blob) }), output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
   const c = document.createElement('canvas'); c.width = 720; c.height = 1280; const x = c.getContext('2d', { alpha: false }), track = await input.getPrimaryVideoTrack(), codec = (await M.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: 48000, bitrate: 128e3 })) ? 'aac' : 'opus';
-  const all = frames(id, s), long = all > N, vs = new M.CanvasSource(c, { codec: 'avc', bitrate: long ? 28e5 : 4e6 }), as = new M.AudioBufferSource({ codec, bitrate: 128e3 }); output.addVideoTrack(vs, { frameRate: FPS }); output.addAudioTrack(as);
-  const buf = await sound(id, blob, all); await output.start(); let i = 0;
-  await Promise.all([as.add(buf).then(() => as.close()), (async () => {
+  const all = frames(id, s), long = all > N, vs = new M.CanvasSource(c, { codec: 'avc', bitrate: long ? 28e5 : 4e6 }), as = new M.AudioBufferSource({ codec, bitrate: 128e3 }); output.addVideoTrack(vs, { frameRate: FPS }); const buf = await sound(id, blob, all); if (buf) output.addAudioTrack(as); await output.start(); let i = 0;
+  await Promise.all([buf && as.add(buf).then(() => as.close()), (async () => {
     const sink = new M.VideoSampleSink(track), raw = document.createElement('canvas'); raw.width = 720; raw.height = 1280;
     const put = async (v, n) => { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; v.draw(x, 0, 0, 720, 1280); v.close(); if (n < 0) { if (i === LOOP - 1) raw.getContext('2d').drawImage(c, 0, 0); } else if (n < MIX) { x.globalAlpha = 1 - n / MIX; x.drawImage(raw, 0, 0); x.globalAlpha = 1; } draw(x, 720, id, i, s); await vs.add(i / FPS, 1 / FPS); i++; tick?.(i / (all + END)); };
     for await (const v of sink.samples()) { if (long && i >= LOOP) { v.close(); break; } await put(v, -1); }

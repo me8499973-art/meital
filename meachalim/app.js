@@ -1,4 +1,4 @@
-import { G, Player, ready, make, stamp, pic, MAXF, PER, pages, frames } from './greet.js';
+import { G, Player, ready, make, stamp, pic, MAXF, PER, pages, frames, SND } from './greet.js';
 import { DOCS, ADDR } from './docs.js';
 import { Curtain, BH } from './curtain.js';
 import { makeShop, CATS, inCat, nameOf, EX, LIKE } from './shop.js';
@@ -87,7 +87,7 @@ const picBox = (kd) => { const W = PB[kd], inp = el('input', { type: 'file', id:
   x.onclick = () => { pic[kd] = null; show(); }; show(); return el('div', { className: 'box own' }, el('h3', { ariaLevel: '2', textContent: W.h }), t, im, el('div', { className: 'go' }, inp, lab, x)); };
 /* ברכה בקול: עד 10 שניות, מוקלט במכשיר או מצורף מוואטסאפ */
 let rec; const voiceBox = () => { const T = talk(S.id), t = el('p', {}), bar = el('i'), b = el('div', { className: 'bar', hidden: true }, bar), go = el('button', { type: 'button', className: 'btn two' }), x = el('button', { type: 'button', className: 'link', textContent: 'למחוק', hidden: true }), inp = el('input', { type: 'file', id: 'vf', accept: 'audio/*,.opus,.ogg,.m4a', className: 'vh' }), lab = el('label', { className: 'link', htmlFor: 'vf', textContent: 'לצרף הקלטה' });
-  const show = (e) => { x.hidden = !pic.voice; b.hidden = true; go.textContent = pic.voice ? 'להקליט שוב' : 'להקליט'; t.className = e ? 'err' : ''; t.textContent = e || (pic.voice?.sec > T + .5 ? `לברכה הזאת נכנסות ${T} שניות, והסוף של ההקלטה לא יישמע` : pic.voice ? 'הקול שלכם בפנים, לחצו על הסרטון כדי לשמוע. אם סוגרים את הדף, צריך להקליט שוב.' : `עד ${T} שניות, והצלילים נחלשים כשאתם מדברים (לא חובה)`); };
+  const show = (e) => { x.hidden = !pic.voice; b.hidden = true; go.textContent = pic.voice ? 'להקליט שוב' : 'להקליט'; t.className = e ? 'err' : ''; t.textContent = e || (pic.voice?.sec > T + .5 ? `לברכה הזאת נכנסות ${T} שניות, והסוף של ההקלטה לא יישמע` : pic.voice ? 'הקול שלכם בפנים, לחצו על הסרטון כדי לשמוע. אם סוגרים את הדף, צריך להקליט שוב.' : `עד ${T} שניות (לא חובה)`); };
   const keep = async (blob) => { try { const c = new OfflineAudioContext(1, 1, 48000), d = await c.decodeAudioData(await blob.arrayBuffer()); if (d.duration < .5) return show('ההקלטה קצרה מדי, נסו שוב'); if (pic.voice) URL.revokeObjectURL(pic.voice.url); pic.voice = { blob, url: URL.createObjectURL(blob), sec: d.duration }; if (!t.isConnected && !$('order').hidden) return order(); show(); } catch { show('את ההקלטה הזאת לא הצלחנו לפתוח, נסו להקליט כאן'); } };
   go.onclick = async () => { if (rec) return rec.stop(); let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch { return show('אין גישה למיקרופון: אשרו אותו בדפדפן או צרפו הקלטה'); }
     ed.stop(); const parts = [], t0 = performance.now(); rec = new MediaRecorder(st); rec.ondataavailable = (e) => parts.push(e.data); const tm = setInterval(() => { const s = (performance.now() - t0) / 1000; bar.style.width = s / T * 100 + '%'; t.textContent = `מקליטים, נשארו ${Math.max(0, Math.ceil(T - s))} שניות`; if (s >= T && rec?.state === 'recording') rec.stop(); }, 100); rec.onstop = () => { clearInterval(tm); st.getTracks().forEach((k) => k.stop()); const ty = rec.mimeType; rec = null; keep(new Blob(parts, { type: ty })); ed.play(); }; rec.start(); show(); b.hidden = false; go.textContent = 'לסיים'; };
@@ -115,7 +115,7 @@ const go = (id) => { S.id = id; page = 0; save(); };
 function order() {
   const id = S.id, g = G[id], f = $('of'), err = el('p', { className: 'err', role: 'alert', hidden: true });
   document.querySelector('#pv .bg i').style.backgroundImage = `url(a/${id}.jpg)`;
-  ed ? ed.set(id) : (ed = new Player($('ps'), id, () => ({ ...data(S.id), page }), { full: true, mark: true, end: () => ($('plt').textContent = 'עם קול') })); ed.paint();
+  ed ? ed.set(id) : (ed = new Player($('ps'), id, () => ({ ...data(S.id), page }), { full: true, mark: true, end: () => ($('plt').textContent = 'לראות מההתחלה') })); ed.paint();
   const pay = () => { const m = API && rec ? ['ההקלטה עוד רצה, קודם לחצו על לסיים'] : !S.who.trim() && !g.solo && !g.self ? [g.w ? 'חסר השם של מי שמקבל את הברכה' : 'חסר השם של היולדת', 'who'] : g.group && !S.wishes.length ? ['עוד אין ברכות על הבלונים', 'mn'] : lack(g, base(S.id)); if (m) { err.textContent = m[0]; err.hidden = false; $(m[1])?.focus(); return; } err.hidden = true; checkout(); };
   const b = base(id), pickS = styles(id, (n) => { if (rec) rec.stop(); S.id = n; save(); order(); ed.play(); }), k = [el('div', {}, el('h2', { ariaLevel: '1', textContent: nameOf(S.id) }), el('p', { textContent: 'כל מה שכותבים כאן מופיע מיד על הסרטון', style: 'margin-top:8px' }), pickS)];
   if (!g.self && !g.solo) k.push(field('למי הברכה?', inp('who', S.who, 18, LIKE[b] ?? 'מיכל', (v) => { S.who = v; })));
@@ -163,7 +163,7 @@ function group() {
    
   }; draw(); pull(() => { draw(); ed.paint(); }); return box;
 }
-$('pl').onclick = () => { if (ed.intro) { ed.v.currentTime = 6.3; ed.intro = false; ed.v.muted = true; $('plt').textContent = 'עם קול'; } else { ed.whole(); $('plt').textContent = 'חזרה לכתיבה'; } };
+$('pl').onclick = () => { if (ed.intro) { ed.v.currentTime = 6.3; ed.intro = false; ed.v.muted = true; $('plt').textContent = 'לראות מההתחלה'; } else { ed.whole(); $('plt').textContent = 'חזרה לכתיבה'; } };
 
 /* הדף שהחברה רואה */
 async function friend(key) {
@@ -318,7 +318,7 @@ async function build() {
   try {
     const b = await make(id, s, (p) => (fill.style.width = p * 100 + '%')); file = new File([b], 'beracha.mp4', { type: 'video/mp4' }); window.__made = { ms: performance.now() - t0, size: b.size }; const u = URL.createObjectURL(b); ready4 = { id, u, who: G[id].solo ? '' : S.who };
     v.replaceChildren(el('video', { src: u, controls: true, playsInline: true, loop: true })); const can = navigator.canShare?.({ files: [file] }), dl = el('a', { className: can ? 'btn two wide' : 'btn wide', href: u, download: 'ברכה.mp4', textContent: 'לשמור את הסרטון' });
-    f.replaceChildren(...[el('h2', { ariaLevel: '1', textContent: G[id].self ? 'העדכון שלך מוכן' : G[id].solo ? G[id].solo + ' מוכנה' : `הברכה ל${S.who || 'יולדת'} מוכנה` }), el('p', { textContent: 'לחצו על הסרטון כדי לשמוע את המוזיקה, ואז שלחו' }), can ? el('button', { className: 'btn wide', textContent: 'לשלוח בוואטסאפ', onclick: () => navigator.share({ files: [file] }).catch(() => {}) }) : null, dl, el('a', { className: 'btn two wide', href: '#gift', textContent: 'לראות את המעטפה שהם פותחים' }),
+    f.replaceChildren(...[el('h2', { ariaLevel: '1', textContent: G[id].self ? 'העדכון שלך מוכן' : G[id].solo ? G[id].solo + ' מוכנה' : `הברכה ל${S.who || 'יולדת'} מוכנה` }), el('p', { textContent: 'לחצו על הסרטון כדי לראות אותו, ואז שלחו' }), can ? el('button', { className: 'btn wide', textContent: 'לשלוח בוואטסאפ', onclick: () => navigator.share({ files: [file] }).catch(() => {}) }) : null, dl, el('a', { className: 'btn two wide', href: '#gift', textContent: 'לראות את המעטפה שהם פותחים' }),
       el('a', { className: 'link', href: '#berachot', textContent: 'לברכה נוספת' })].filter(Boolean));
   } catch (e) { console.error(e); f.replaceChildren(el('h2', { ariaLevel: '1', textContent: 'הדפדפן הזה לא יודע להכין סרטון' }), el('p', { textContent: 'נסו לפתוח את הדף בכרום (בחנות האמיתית נשלח לכם את הסרטון מהשרת)' }), el('a', { className: 'btn', href: '#order', textContent: 'חזרה לברכה' })); }
   busy = false;
@@ -387,7 +387,7 @@ async function present(key) {
       end.replaceChildren(...[el('a', { className: 'btn', href: u, download: 'ברכה.mp4', textContent: 'לשמור את הסרטון' }), navigator.canShare?.({ files: [f] }) ? el('button', { type: 'button', className: 'btn two', textContent: 'לשלוח את הסרטון', onclick: () => navigator.share({ files: [f] }).catch(() => {}) }) : null, share, own].filter(Boolean));
     } catch (x) { console.error(x); if (me === turn) end.replaceChildren(el('p', { className: 'err', role: 'alert', textContent: 'הדפדפן הזה לא יודע לשמור את הסרטון. פתחו את הקישור בכרום במחשב, או כתבו לנו ונשלח לכם אותו.' }), again, share, own); } finally { busy = false; } } });
   t.textContent = headOf(r.id, s.who); p.textContent = TAP; z.say(sewn(r.id, s.who, s.from)); env.disabled = false; end.replaceChildren(own, keep, share, again, el('p', { textContent: 'הקישור פתוח 7 ימים, כדאי לשמור את הסרטון' }));
-  env.onclick = () => { if (/open|fin/.test(box.className)) return; g.v.muted = false; for (const m of [g.v, vo]) m?.play().then(() => { if (!on) { m.pause(); m.currentTime = 0; } }).catch(() => {}); z.open(() => { if (g === gp) start(); }); };
+  env.onclick = () => { if (/open|fin/.test(box.className)) return; g.v.muted = !SND; for (const m of [g.v, vo]) m?.play().then(() => { if (!on) { m.pause(); m.currentTime = 0; } }).catch(() => {}); z.open(() => { if (g === gp) start(); }); };
 }
 
 /* ---------- ההזמנות המונפשות: אולם משלהן, בנפרד מהברכות. מזמינים בהודעה ---------- */
