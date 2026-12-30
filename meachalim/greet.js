@@ -5,6 +5,11 @@
 const was = (s, k, d) => String(s.f?.[k] ?? d).trim(), rows = (...a) => a.map((x) => x.trim()).filter(Boolean).join('\n');
 const inv = (len, at, title, when, time, place, o) => ({ inv: true, mark: 1.42, w: 1, solo: 'ההזמנה', price: 120, len, at, from: '', text: at[0] * 24, ink: [0, 1], fields: [[o.k, 'מה הכותרת?', title, 20], ['when', 'באיזה יום?', when, 26], ['time', 'באיזו שעה?', time, 8], ['place', 'איפה חוגגים?', place, 34], ['more', 'רוצים להוסיף שורה? (לא חובה)', '', 34]], ...o });
 const INK = '#4A3524', SOFT = '#5E4833', GOLD = '#A87B2C';
+/* שתי גרסאות להזמנה: הקיימת, ועם כיפה. כאן, ורק כאן, מדליקים הזמנה, אחרי ששלושת הקבצים שלה באתר: a/nerk.mp4, a/nerk.jpg, a/h/nerk.jpg.
+   כשהכול מוכן: ['ner', 'shh', 'bar', 'bri']. ב-mak יש רק אישה, ולכן אין בה בחירה. הסרטון השני חייב להיות באותו אורך ובאותו קצב של הראשון */
+export const KIPA = [];
+/* שם הקובץ, לפי הגרסה שכתובת בהזמנה (f.gir). מה שנקנה נשאר בגרסה שלו, גם אם הרשימה או הקישור השתנו */
+export const film = (id, s) => id + (G[id]?.inv && /^עם/.test(s?.f?.gir ?? '') ? 'k' : '');
 export const FPS = 24, N = 340;
 const L = (t, y, s, f, o = {}) => ({ t, y, s, f, x: 540, w: 920, c: INK, lh: 1.22, b: 500, r: 0, max: 2, ...o });
 const box = (m) => ({ text: 138, ink: [805, 285, 245], msg: m, max: 60 });
@@ -271,7 +276,7 @@ export class Player {
     Object.assign(this, { el, get, o }); el.classList.add('scr'); el.innerHTML = '<img alt=""><video muted loop playsinline preload="none"></video><canvas></canvas>';
     [this.im, this.v, this.c] = el.children; this.c.width = o.w || 540; this.c.height = this.c.width * 16 / 9; this.x = this.c.getContext('2d'); this.v.addEventListener('playing', () => el.classList.add('run')); this.set(id);
   }
-  set(id) { if (this.id === id) return this.paint(1); const was = live.has(this); this.stop(); this.id = id; this.im.src = `a/${id}.jpg`; this.v.src = `a/${id}${this.o.w && this.o.w < 400 ? '-s' : ''}.mp4`; this.paint(1); if (was) this.play(); }
+  set(id) { const k = film(id, this.get(id)); if (this.id === id && this.k === k) return this.paint(1); const was = live.has(this); this.stop(); this.id = id; this.k = k; this.im.src = `a/${k}.jpg`; this.v.src = `a/${k}${this.o.w && this.o.w < 400 ? '-s' : ''}.mp4`; this.paint(1); if (was) this.play(); }
   paint() { const more = this.intro ? pages(this.id, this.get(this.id)) - 2 : 0, left = more > (this.lap || 0); if (left && this.v.currentTime * FPS > LOOP - 4) { this.lap = (this.lap || 0) + 1; this.v.currentTime = (LOOP - SEG) / FPS; } const f0 = Math.floor(this.v.currentTime * FPS), f = !this.el.classList.contains('run') ? (G[this.id].len ?? N) - 1 : this.lap && this.intro ? LOOP + (this.lap - 1) * SEG + Math.min(SEG - 1, Math.max(0, f0 - LOOP + SEG)) : f0; const hold = G[this.id].at?.[0] ?? 6.3; if (this.o.full && this.v.currentTime < hold - .1 && !this.v.seeking && this.v.readyState > 1 && !this.intro) this.v.currentTime = hold; if (this.intro && pic.voice && !G[this.id].inv && !this.say && this.v.currentTime >= voiceAt(this.id)) { this.say = new Audio(pic.voice.url); this.say.onended = () => (this.v.volume = 1); this.v.volume = .26; this.say.play().catch(() => {}); } if (this.intro && !left && this.v.currentTime > (G[this.id].len ?? 340) / FPS - .37) { this.intro = false; this.v.muted = true; this.o.end?.(); } this.x.clearRect(0, 0, this.c.width, this.c.height); draw(this.x, this.c.width, this.id, f, this.get(this.id), this.o.full && !this.intro); if (this.o.mark && seal.complete) mark(this.x, this.c.width, G[this.id].mark ?? 1.06); }
   play() { if (this.o.skip && this.v.currentTime < 1) this.v.currentTime = this.o.skip; live.add(this); if (!on) { on = true; requestAnimationFrame(loop); } this.v.play().catch(() => { if (!this.v.muted && this.intro) { this.v.muted = true; this.v.play().catch(() => {}); } }); }
   whole() { this.hush(); this.lap = 0; this.intro = true; this.v.currentTime = 0; this.v.muted = !loud(this.id); this.play(); }
@@ -308,7 +313,7 @@ async function sound(id, blob, all) {
 }
 /* הסרטון הסופי: נוצר בתוך הדפדפן, תמונה אחר תמונה, ובסוף החותמת */
 export async function make(id, s, tick) {
-  const M = await import('./a/mediabunny.min.mjs'), blob = await fetch(`a/${id}.mp4`).then((r) => r.blob()); await wax.decode().catch(() => {});
+  const M = await import('./a/mediabunny.min.mjs'), blob = await fetch(`a/${film(id, s)}.mp4`).then((r) => r.blob()); await wax.decode().catch(() => {});
   const input = new M.Input({ formats: M.ALL_FORMATS, source: new M.BlobSource(blob) }), output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
   const c = document.createElement('canvas'); c.width = 720; c.height = 1280; const x = c.getContext('2d', { alpha: false }), track = await input.getPrimaryVideoTrack(), codec = (await M.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: 48000, bitrate: 128e3 })) ? 'aac' : 'opus';
   const all = frames(id, s), long = all > N && !G[id].inv, vs = new M.CanvasSource(c, { codec: 'avc', bitrate: long ? 28e5 : G[id].inv ? 3e6 : 4e6 }), as = new M.AudioBufferSource({ codec, bitrate: 128e3 }); output.addVideoTrack(vs, { frameRate: FPS }); const buf = await sound(id, blob, all); if (buf) output.addAudioTrack(as); await output.start(); let i = 0;

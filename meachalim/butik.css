@@ -31,7 +31,6 @@ body{background:var(--paper)}
 /* הזמנה: הסרטון בתוך הקשת של הבוטיק */
 .pv{background:#C8B294}.hall .bg{left:25.4%;width:49.2%;background:#E9DDC7}.play1{background:#FFFBF2F2;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.play1:hover{background:#F3E2C4}.play1 i{border-left-color:#8A4B12}
 .acc,.accp [aria-pressed=true]{background:var(--walnut)}
-/* הכניסה מהרחוב: הדלת נפתחת, ונכנסים */
 /* ניגודיות חזקה */
 .a-dark{--ink:#000;--soft:#1c1c1c;--paper:#fff;--walnut:#1C0D05;--cream:#fff;--gold:#7A5A10;--line:#000;--stone:#fff}.a-dark :is(#dim,#night){background:#0000}.a-dark :is(#line,#names,#kat,#kh,.dk){background:#fff}.a-dark #pina::after{background:#fff}.a-dark #dim{opacity:1;background:linear-gradient(#fff 60px,#fff0 130px)}.a-dark .obj b{background:#fff;color:#000}.a-dark :is(.shop,.dk) :is(input,textarea){border-color:#000}
 /* הסרטון עומד כולו בתוך הקשת, ולא נחתך בפינות */
@@ -47,25 +46,47 @@ body{background:var(--paper)}
 #scr.soft{-webkit-mask:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000),linear-gradient(#0000,#000 3%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000),linear-gradient(#0000,#000 3%);mask-composite:intersect}
 
 
-/* החנות התלת-ממדית: התמונה זזה לפי העומק, והשמות של השמחות כתובים על האבן */
-#olam{position:absolute;left:0;top:0;width:100%;height:100%;display:block;opacity:1;transition:opacity .9s,visibility 0s}
-.d3.play #olam{opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}.d3.kat #olam{visibility:hidden;transition:visibility 0s 1.9s}
-.d3 #counter{left:0;top:0;right:auto;width:0;height:0}.d3 .obj{left:0;top:0;transition:opacity .6s .9s}.d3 .obj :is(i,img){display:none}
-.d3 .obj b{right:auto;translate:-50% -50%;white-space:nowrap;font-family:Frank,serif;font-weight:500;line-height:1.15;color:#40240F;text-shadow:0 1px 0 #FFFAF0,0 0 9px #FBF3E5}.d3 .obj b::after{margin-top:.1em;height:1.5px;width:100%;background:#8A4B12}
+/* החנות מבפנים: תמונה אחת חדה שלא זזה, והשמות של השמחות כתובים על האבן */
+#olam{position:absolute;max-width:none;display:block;user-select:none}
+.d3 #cam.go{transition:none}.d3.play #olam{opacity:0;visibility:hidden}.d3.kat #olam{visibility:hidden;transition:visibility 0s .6s}
+.d3 #counter{left:0;top:0;right:auto;width:0;height:0;z-index:4}.d3 .obj{transition:none}.d3 .obj img{display:none}
+.d3 .obj i{display:block;inset:-16% -22%;translate:none;opacity:0;background:radial-gradient(closest-side,#FFF6DCE6,#FFEDBE8C 45%,#FFEDBE00);transition:opacity .35s}.d3 .obj:hover i,.d3 .obj:focus-visible i{opacity:.55}
+.d3 .obj b{transition:none;right:auto;translate:-50% -50%;white-space:nowrap;font-family:Frank,serif;font-weight:500;line-height:1.15;color:#40240F;text-shadow:0 1px 0 #FFFAF0,0 0 9px #FBF3E5}.d3 .obj b::after{margin-top:.1em;height:1.5px;width:100%;background:#8A4B12}
 .d3 .obj:hover b,.d3 .obj:focus-visible b{color:#1F0F04}.d3 .obj:focus-visible b{outline:3px solid #8A4B12;outline-offset:5px}
-.d3:is(.play,.kat) .obj,.d3.play .obj.on{opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
-#kir{position:absolute;inset:0;pointer-events:none;transition:opacity .8s .9s}#kir p{position:absolute;left:0;top:0;max-width:none;text-align:center;white-space:pre;font:400 30px/1.12 Frank,serif;color:#4A2C18;text-shadow:0 1px 0 #FFF7E8}#kir .yad{font-family:Hand,Frank,serif;line-height:1.05;color:#6B3F1E}
-#kir.gov{inset:auto 0;top:104px}#kir.gov p{position:static;white-space:normal;font-size:clamp(20px,5.9vw,30px)}#kir.gov .yad{font-size:clamp(34px,10.4vw,54px);margin-top:4px}
-.d3:is(.play,.kat) #kir{opacity:0;transition:opacity .35s}.d3:not(.play,.kat) #dim{background:linear-gradient(#FFF6E599,#FFF6E500 130px)}
-.d3.kat #kat{transition:opacity .9s 1s}.d3.kat #veil{transition:opacity .9s .9s}
-/* מחוץ לחנות: רק הרחוב. נגיעה בכל מקום נכנסת */
-#knisa{position:absolute;inset:0;z-index:70;width:100%;padding:0;cursor:pointer;background:none}#knisa:focus-visible{outline-offset:-8px}
-.bahutz :is(.head,#line,.obj,#kir,#dim){opacity:0!important;visibility:hidden;transition:none!important}.shop.bahutz:not(.rehov) #olam{opacity:0;transition:none}
+.d3 #kir{position:absolute;inset:0;z-index:3;pointer-events:none}#kir p{position:absolute;left:0;top:0;max-width:none;text-align:center;white-space:pre;font:500 30px/1.12 Frank,serif;color:#4A2C18;text-shadow:0 1px 0 #FFF7E8}#kir .yad{font-family:Hand,Frank,serif;font-weight:400;line-height:1.05;color:#6B3F1E}
+.d3 #kir.gov{inset:auto 0;top:104px}#kir.gov p{position:static;white-space:normal;font-size:clamp(20px,5.9vw,30px);color:#3A2213;font-weight:500;text-shadow:0 0 14px #FFF6E5,0 0 5px #FFF6E5}#kir.gov .yad{font-size:clamp(34px,10.4vw,54px);margin-top:4px;color:#532E13;font-weight:400}
+.d3:not(.play,.kat) #dim{background:linear-gradient(#FFF6E5E6,#FFF6E5B8 64px,#FFF6E500 132px)}
+/* נכנסים לשמחה: האור נדלק על החפץ, והדף שלה עולה ברכות על רקע אטום. החדר נשאר במקומו עד שהדף מכסה אותו */
+.d3.kat :is(.obj b,#kir,.head,#line){opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}.d3.kat #dim{opacity:1;visibility:hidden;transition:visibility 0s .6s}.d3.kat .obj{pointer-events:none;opacity:1;visibility:hidden;transition:visibility 0s .5s}
+.d3 #kat{transition:opacity .4s ease,visibility 0s .4s}.d3.kat #kat{transition:opacity .45s ease .12s}.d3.kat.hold #kat{transition-delay:.7s}
+.d3:not(.kat,.play) :is(.head,#line,#kir,.obj b){transition:opacity .3s .2s}.d3:not(.kat,.play) #dim{transition:none}.d3.play :is(.obj,.obj.on,#kir){opacity:0;visibility:hidden}#pina,.kat #pina{scale:none;transition:none}
+/* בוחרים ברכה: הדף נמוג ברכות אל הווילון שכבר עומד במקומו */
+.d3:not(.kat) #kat:has(.sel){opacity:0;transition:opacity .4s ease .12s,visibility 0s .52s}
+/* בחוץ: רק החזית והדלת. כל השאר מחכה */
+.shop.bahutz :is(.head,#line,.obj,#kir,#dim,#cam){opacity:0;visibility:hidden;transition:none}.shop.bahutz #view{opacity:1;transition:none}#home:has(.shop.bahutz)>:not(.shop){display:none}
+.shop:not(.bahutz) :is(.head,#line,#counter,#kir){animation:kz-in .6s}@keyframes kz-in{from{opacity:0}}
+#knisa{position:absolute;inset:0;z-index:15;overflow:hidden;background:#CDBB9F}#knisa.muchan{background:none}#knisa:not(.muchan)>*{visibility:hidden}
+.kz-hazit,.kz-hazit>*{position:absolute}.kz-hazit{will-change:transform}.kz-kir{inset:0;width:100%;height:100%;max-width:none;user-select:none}
+.kz-kanaf{position:absolute;inset:0;display:block;overflow:hidden;transition:transform .7s var(--m)}.kz-kanaf img{position:absolute;max-width:none}.kz-tzel{position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,#1d0e06,#1d0e0680)}[data-tzir=right] .kz-tzel{background:linear-gradient(270deg,#1d0e06,#1d0e0680)}
+.kz-omek{box-shadow:inset 0 0 0 2px #2b170c99,inset 0 10px 34px #2b170c8c}.kz-or{background:radial-gradient(90% 70% at 50% 45%,#FFF3D0,#FFDf9ed9 60%,#F6C57599)}
+/* הרמז היחיד: אור רך שנושם מסביב לדלת */
+.kz-hila{pointer-events:none;box-shadow:0 0 26px 4px #FFD98Ccc,0 0 90px 22px #FFD98C80;opacity:.35;animation:kz-or 2.8s ease-in-out infinite alternate}@keyframes kz-or{to{opacity:.95}}.nichnasim .kz-hila{animation:none}
+.kz-shelet{object-fit:contain;padding:.4% 1%;pointer-events:none}
+.shop .kz-delet{padding:0;cursor:pointer;background:none;touch-action:manipulation}.kz-delet:focus-visible{outline:4px solid #FFF6E4;outline-offset:-10px;box-shadow:inset 0 0 0 14px #6B3F1E}
+.kz-foot{position:absolute;inset:auto 0 0;display:grid;justify-items:center;gap:2px;padding:30px 20px max(12px,env(safe-area-inset-bottom));text-align:center;color:var(--ink);pointer-events:none;background:linear-gradient(#F8EEDC00,#F8EEDCEB 46%)}
+.kz-foot p{font:500 clamp(25px,2vw,32px)/1.25 Frank,serif;max-width:none;pointer-events:auto;cursor:pointer}.kz-foot a{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font-size:18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}.kz-foot a:focus-visible{outline-offset:-2px}
+@media(min-aspect-ratio:95/100){.kz-foot{grid-template-columns:1fr auto 1fr;justify-items:start;align-items:center;gap:8px 26px;padding:16px 20px 6px;background:linear-gradient(#F8EEDC00,#F8EEDCF2 22px)}}
+@media(min-aspect-ratio:95/100){.kz-foot p{grid-column:2}}
+/* טלפון שוכב: אין מקום לשורה ולכפתורים יחד, ולכן נשארים הכפתורים */
+@media(max-height:519px) and (min-width:600px){.d3 #line{font-size:0}.d3 #line a{font-size:16px}}
+.nichnasim .kz-foot{pointer-events:none}.nichnasim .kz-foot *{pointer-events:none}
+@media(hover:hover){.kz-hazit:has(.kz-delet:hover) .kz-kanaf{transform:rotateY(7deg)}[data-tzir=right] .kz-hazit:has(.kz-delet:hover) .kz-kanaf{transform:rotateY(-7deg)}}
+.a-dark .kz-foot{background:#fff}
+@media(max-width:599px),(max-width:899px) and (orientation:portrait){.d3:not(.play,.kat) #dim{background:linear-gradient(#FFF6E5D9,#FFF6E599 150px,#FFF6E500 270px)}.d3 #kir.gov{top:92px}}
+/* בטלפון, כשעומדים מול הדלת, שני הכפתורים העגולים למטה בצדדים ולא על השלט */
+@media(max-width:819px){#home:has(.shop.bahutz)~.svc .help{inset-block:auto 14px!important}#home:has(.shop.bahutz)~.svc .acc{inset-block:auto 16px!important}#home:has(.shop.bahutz)~.svc .accp{inset-block:auto 84px!important}}
 /* כשבוחרים ברכה, הפינה ממלאת את כל המסך ושום דבר לא נחתך למטה */
 html{overflow-y:scroll}#home:has(.shop:is(.kat,.play))>:not(.shop){display:none}
-#kir.gov p{color:#3A2213;font-weight:500;text-shadow:0 0 14px #FFF6E5,0 0 5px #FFF6E5}#kir.gov .yad{color:#532E13;font-weight:400}
-@media(max-width:599px),(max-width:899px) and (orientation:portrait){.d3:not(.play,.kat) #dim{background:linear-gradient(#FFF6E5D9,#FFF6E599 150px,#FFF6E500 270px)}#kir.gov{top:92px}}
-.shop.bahutz #cam{visibility:hidden}.d3 #kir{z-index:3}.d3 #counter{z-index:4}
 
 /* ההזמנות בדף הבית הן קישורים, כמו כל ברכה */
 #hzl a{position:relative;display:block;text-align:center;color:inherit;text-decoration:none}#hzl a:hover i{translate:0 -6px}
@@ -87,3 +108,7 @@ html{overflow-y:scroll}#home:has(.shop:is(.kat,.play))>:not(.shop){display:none}
 /* הכרטיס של הברכה בטלפון: לכתוב ולהקליט באותה שורה */
 @media(max-width:599px),(max-width:899px) and (orientation:portrait){.shop:not(.solo) #desk{grid-template-columns:1.35fr 1fr;column-gap:10px}.shop:not(.solo) #desk #buy{grid-column:1}.shop:not(.solo) #desk #kol{grid-column:2;margin-top:12px;min-height:50px}.shop:not(.solo) #desk #pr{text-align:left}}
 .head nav{gap:20px}.head nav a{white-space:nowrap}.how{align-items:start}.how h3{font-size:clamp(26px,2.3vw,32px)}
+/* הבחירה בין הגרסה הקיימת לגרסה עם הכיפה, בהזמנות שיש להן שתיים */
+#gir{justify-content:center;margin-top:14px;gap:8px}#gir button{flex:1 1 0;padding:9px 8px;white-space:nowrap}
+@media(max-width:599px),(max-width:899px) and (orientation:portrait){#gir{grid-column:1/3;margin-top:8px}#gir button{min-height:44px}}
+@media(max-height:520px) and (min-width:600px){#gir{margin-top:6px}#gir button{min-height:44px;font-size:16px;padding:4px}#desk:has(#gir:not([hidden])){margin-top:-26px}}

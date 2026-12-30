@@ -1,4 +1,4 @@
-import { G, Player, ready, make, stamp, pic, MAXF, PER, pages, frames, loud } from './greet.js';
+import { G, KIPA, film, Player, ready, make, stamp, pic, MAXF, PER, pages, frames, loud } from './greet.js';
 import { DOCS, ADDR } from './docs.js';
 import { LUACH } from './luach.js';
 import { door } from './door.js';
@@ -34,6 +34,15 @@ const source = () => { const ok = (x) => (x && Date.now() - x.t < 30 * 864e5 ? x
   /* מונה הכניסות סופר רק מכאן, כדי שהמקור יירשם אצלו גם אחרי שהכתובת נוקתה. חזרה מדף התשלום היא לא כניסה חדשה */
   if (!q.has('tashlum')) { const s = $('gc'), hit = () => { try { window.goatcounter.count({ path: location.pathname, referrer: now || undefined }); } catch { /* חסימת פרסומות */ } }; window.goatcounter?.count ? hit() : s?.addEventListener('load', hit); }
   if (q.has('m') || q.has('utm_source')) { q.delete('m'); q.delete('utm_source'); history.replaceState(null, '', u.pathname + u.search + u.hash); } }
+/* גרסת ההזמנות בביקור הזה. ?g=k מציג קודם את הגרסה עם הכיפה, ובלי זה את הקיימת. גם בחירה בלחיצה נשמרת כאן, עד שסוגרים את הדף. הזמנה שבאמצע שומרת את הגרסה שלה ב-S.f.gir */
+let kova = false; const worn = () => /^עם/.test(S.f.gir ?? ''), word = () => (kova ? 'עם כיפה' : 'בלי כיפה'), girOf = (id) => (KIPA.includes(id) ? { gir: word() } : undefined), faceOf = (id) => `a/h/${film(id, { f: girOf(id) })}.jpg`;
+const wear = (v) => { kova = v; try { sessionStorage.setItem('gir', v ? 'k' : 'r'); } catch { /* אין זיכרון בדפדפן */ } };
+{ const u = new URL(location.href), q = u.searchParams; let was = ''; try { was = sessionStorage.getItem('gir'); } catch { /* אין זיכרון בדפדפן */ }
+  if (q.has('g')) { wear(q.get('g').toLowerCase() === 'k'); q.delete('g'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
+  else kova = was ? was === 'k' : (q.has('tashlum') || /^#(order|done)/.test(u.hash)) && worn(); }
+/* שני הכפתורים, אותם כפתורים בחנות ובדף ההזמנה */
+const girBtns = (on) => [true, false].map((v) => el('button', { type: 'button', textContent: v ? 'עם כיפה' : 'בלי כיפה', ariaPressed: String(v === kova), onclick: () => { if (v === kova) return; wear(v); dress(); on(); } }));
+const dress = () => { document.querySelectorAll('#hzl a').forEach((a) => { const m = a.querySelector('img'), u = faceOf(a.hash.slice(3)); if (m.getAttribute('src') !== u) m.src = u; }); shop.dress(); };
 
 /* ---------- נגישות ---------- */
 const ACC = (() => { try { return JSON.parse(localStorage.getItem('negishut')) || []; } catch { return []; } })();
@@ -52,7 +61,7 @@ const at = (t, how) => { const h = spot(t); if (how === 'up' && history.state?.f
 const fixUrl = (id) => wa(`שלום, אני רוצה לשנות משהו ${G[id].inv ? 'בהזמנה' : 'בברכה'} '${nameOf(id)}'`);
 const fix = (id) => el('a', { className: 'btn two wide fix', target: '_blank', rel: 'noopener', href: fixUrl(id), ariaLabel: 'רוצים לשנות משהו? כתבו לנו (נפתח בוואטסאפ, בחלון חדש)', textContent: 'רוצים לשנות משהו? כתבו לנו' });
 document.querySelectorAll('[data-us]').forEach((a) => Object.assign(a, { href: wa('שלום, יש לי שאלה על הברכות באתר'), target: '_blank', rel: 'noopener', ariaLabel: 'יצירת קשר, נפתח בוואטסאפ בחלון חדש' }));
-const shop = makeShop({ calm, who: () => S.who, setWho: (v) => { S.who = v; save(); }, nav: at, fix: fixUrl, photo: wa('היי, אשמח להזמין ברכה מהתמונה של היולדת'), buy: (id) => { go(id); location.hash = 'order'; }, record: (id) => { go(id); toVoice = true; location.hash = 'order'; } });
+const shop = makeShop({ calm, who: () => S.who, setWho: (v) => { S.who = v; save(); }, nav: at, fix: fixUrl, photo: wa('היי, אשמח להזמין ברכה מהתמונה של היולדת'), buy: (id) => { go(id); location.hash = 'order'; }, record: (id) => { go(id); toVoice = true; location.hash = 'order'; }, gir: { f: girOf, face: faceOf, btns: girBtns } });
 /* בחירה בין העיצובים של אותה ברכה, לפי השמות שלהם */
 const styles = (id, on) => { const l = ALTS(id); if (l.length < 2) return null; const w = el('div', { className: 'alts', role: 'group', ariaLabel: 'בחירת עיצוב' }, ...l.map((k) => el('button', { type: 'button', textContent: nameOf(k), ariaPressed: String(k === id), onclick: () => on(k) }))); return w; };
 /* בזמן שרואים את החנות עצמה, בטלפון שני הכפתורים העגולים עומדים למעלה ולא על הדלפק */
@@ -112,13 +121,14 @@ const talk = () => 10;
 let ed, fp, view, page = 0;
 const field = (label, input, small) => el('label', { className: 'l' }, label, input, small ? el('small', { textContent: small }) : null);
 const inp = (id, v, max, ph, on) => el('input', { id, value: v, maxLength: max, placeholder: ph, autocomplete: 'off', oninput: (e) => { on(e.target.value); save(); ed.paint(); } });
-let toVoice = false; const go = (id) => { S.id = id; page = 0; save(); };
+let toVoice = false; const go = (id) => { S.id = id; page = 0; if (KIPA.includes(id)) S.f.gir = word(); save(); };
 function order() {
   const id = S.id, g = G[id], f = $('of'), err = el('p', { className: 'err', role: 'alert', hidden: true });
-  document.querySelector('#pv .bg i').style.backgroundImage = `url(a/${id}.jpg)`;
+  if (KIPA.includes(id)) { S.f.gir ??= word(); if (worn() !== kova) { wear(worn()); dress(); } } else delete S.f.gir;
+  document.querySelector('#pv .bg i').style.backgroundImage = `url(a/${film(id, data(id))}.jpg)`;
   ed ? ed.set(id) : (ed = new Player($('ps'), id, () => ({ ...data(S.id), page }), { full: true, mark: true, end: () => ($('plt').textContent = 'לראות מההתחלה') })); ed.paint();
   const pay = () => { const m = API && rec ? ['ההקלטה עוד רצה, קודם לחצו על לסיים'] : !S.who.trim() && !g.solo && !g.self ? [g.w ? 'חסר השם של מי שמקבל את הברכה' : 'חסר השם של היולדת', 'who'] : g.group && !S.wishes.length ? ['עוד אין ברכות על הבלונים', 'mn'] : lack(g, base(S.id)); if (m) { err.textContent = m[0]; err.hidden = false; $(m[1])?.focus(); return; } err.hidden = true; checkout(); };
-  const b = base(id), pickS = styles(id, (n) => { if (rec) rec.stop(); S.id = n; save(); order(); ed.play(); }), k = [el('div', {}, el('h2', { ariaLevel: '1', textContent: nameOf(S.id) }), el('p', { textContent: 'כל מה שכותבים כאן מופיע מיד על הסרטון', style: 'margin-top:8px' }), pickS)];
+  const b = base(id), pickS = styles(id, (n) => { if (rec) rec.stop(); S.id = n; save(); order(); ed.play(); }), k = [el('div', {}, el('h2', { ariaLevel: '1', textContent: nameOf(S.id) }), el('p', { textContent: 'כל מה שכותבים כאן מופיע מיד על הסרטון', style: 'margin-top:8px' }), pickS, KIPA.includes(id) ? el('div', { className: 'alts gir', role: 'group', ariaLabel: 'גרסת ההזמנה' }, ...girBtns(() => { S.f.gir = word(); save(); order(); ed.play(); f.querySelector('.gir [aria-pressed=true]').focus({ preventScroll: true }); })) : null)];
   if (!g.self && !g.solo) k.push(field('למי הברכה?', inp('who', S.who, 18, LIKE[b] ?? 'מיכל', (v) => { S.who = v; })));
   if (g.group) { for (const [n, q, d, m] of g.fields ?? []) { const x = inp('f-' + n, S.f[n] ?? d, m, d, (v) => { S.f[n] = v; }); k.push(field(q, x), el('div', { className: 'ide', role: 'group', ariaLabel: 'מה נולד?' }, ...[['שיגדל בנחת', 'בן'], ['שתגדל בנחת', 'בת'], ['שיגדלו בנחת', 'תאומים']].map(([v, t]) => el('button', { type: 'button', textContent: t, onclick: () => { x.value = S.f[n] = v; save(); ed.paint(); } })))); } k.push(group(id)); } else {
     const t = el('textarea', { id: 'msg', maxLength: g.max, value: S.msg[b] ?? (g.self ? '' : g.msg), placeholder: g.msg, oninput: (e) => { S.msg[b] = e.target.value; save(); ed.paint(); } }); if (!g.inv) k.push(field(g.w ? 'מה לכתוב?' : 'מה לכתוב לה?', t, g.self ? '' : 'אפשר להשאיר את הנוסח שלנו'));
@@ -215,7 +225,7 @@ async function place() {
   const id = S.id, g = G[id], d = data(id), files = {};
   try { for (const k of ['logo', 'photo']) if (g[k] && pic[k]) files[k] = await packPic(pic[k], k); if (pic.voice && !g.inv) files.voice = await packVoice(pic.voice.blob); } catch (x) { console.error(x); throw mine('לא הצלחנו לצרף את הקובץ, נסו קובץ אחר או הסירו אותו'); }
   if (Object.values(files).some((f) => f.data.length > 1e7)) throw mine('הקובץ גדול מדי, נסו קובץ קטן יותר');
-  const q = JSON.stringify({ do: 'order', id, who: g.self || g.solo ? '' : S.who.trim(), from: d.from, msg: d.msg ?? '', f: Object.fromEntries((g.fields ?? []).map(([n, , v]) => [n, S.f[n] ?? (n === 'kid' || n === 'mid' ? v : '')])), wishes: g.group ? S.wishes.slice(0, MAXF).map((w) => ({ n: w.n, t: w.t })) : [], ...(g.group && S.ring && { ring: S.ring.own }), mail: S.mail.trim(), tel: S.tel, ...(join && { club: true }), ...(off && { code: off.code }), terms: true, src: source(), api: API, files, ...(TRY && { test: TRY }) });
+  const q = JSON.stringify({ do: 'order', id, who: g.self || g.solo ? '' : S.who.trim(), from: d.from, msg: d.msg ?? '', f: { ...(KIPA.includes(id) && { gir: worn() ? 'עם כיפה' : 'בלי כיפה' }), ...Object.fromEntries((g.fields ?? []).map(([n, , v]) => [n, S.f[n] ?? (n === 'kid' || n === 'mid' ? v : '')])) }, wishes: g.group ? S.wishes.slice(0, MAXF).map((w) => ({ n: w.n, t: w.t })) : [], ...(g.group && S.ring && { ring: S.ring.own }), mail: S.mail.trim(), tel: S.tel, ...(join && { club: true }), ...(off && { code: off.code }), terms: true, src: source(), api: API, files, ...(TRY && { test: TRY }) });
   /* אותה הזמנה בלחיצה חוזרת מקבלת את אותו סימן, וכך היא לא נרשמת פעמיים */
   if (sent?.q !== q) sent = { q, cid: [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('') };
   const r = await call(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: q.slice(0, -1) + ',"cid":"' + sent.cid + (S.by === 'bit' ? '","by":"bit"}' : '"}') }, 90000, 'התשובה מתעכבת. אפשר ללחוץ שוב, וההזמנה לא תירשם פעמיים.');
@@ -278,7 +288,7 @@ function checkout() {
     S.by = by; const slow = setTimeout(() => { wait.hidden = false; }, 8000), lock = [go, bit, mail, tel, terms, club, kod, test]; sending = true; err.hidden = true; lock.forEach((x) => (x.disabled = true)); (by ? bit : go).textContent = 'שולחים את ההזמנה';
     try { const [o, pay, again] = await place(); S.last = o; S.ring = null; if (!o.wait) clean(); save(); next = !o.wait ? '' : /^https:\/\//.test(pay) ? pay : again ? 'open' : 'shut'; location.hash = 'done'; } catch (x) { if (!x.user) console.error(x); bad(x.user ? x.message : 'משהו השתבש, לחצו שוב בעוד רגע'); if (off && /קוד/.test(x.message)) { off = null; told(''); } } finally { clearTimeout(slow); sending = false; wait.hidden = true; lock.forEach((x) => (x.disabled = false)); price(); } };
   const go = el('button', { type: 'button', className: 'btn wide', id: 'gc1', textContent: payText(), onclick: () => buy('') }), bit = el('button', { type: 'button', className: 'btn two wide', id: 'gb1', textContent: bitText(), hidden: !!TRY, onclick: () => buy('bit') });
-  say(dlg, el('h3', { ariaLevel: '2', textContent: 'עוד רגע זה מוכן' }), el('div', { className: 'sum' }, el('span', { textContent: `${nameOf(S.id)}${g.self || g.solo ? '' : ', ל' + S.who}` }), el('span', { className: 'px' }, was0, ' ', sum)), field(g.inv ? 'לאיזה מייל לשלוח את ההזמנה המונפשת?' : 'לאיזה מייל לשלוח את הברכה?', mail), field('מספר נייד, אם נצטרך לשאול משהו', tel), el('div', {}, kopen, kbox, note), el('label', { className: 'ok' }, club, el('span', { textContent: 'אני רוצה להצטרף למועדון ולקבל במייל עדכונים ומבצעים. אחרי ההזמנה מקבלים קוד ל-10% הנחה על הקנייה הבאה. אפשר להסיר את עצמכם בכל רגע.' })),
+  say(dlg, el('h3', { ariaLevel: '2', textContent: 'עוד רגע זה מוכן' }), el('div', { className: 'sum' }, el('span', { textContent: `${nameOf(S.id)}${S.f.gir ? ', ' + S.f.gir : ''}${g.self || g.solo ? '' : ', ל' + S.who}` }), el('span', { className: 'px' }, was0, ' ', sum)), field(g.inv ? 'לאיזה מייל לשלוח את ההזמנה המונפשת?' : 'לאיזה מייל לשלוח את הברכה?', mail), field('מספר נייד, אם נצטרך לשאול משהו', tel), el('div', {}, kopen, kbox, note), el('label', { className: 'ok' }, club, el('span', { textContent: 'אני רוצה להצטרף למועדון ולקבל במייל עדכונים ומבצעים. אחרי ההזמנה מקבלים קוד ל-10% הנחה על הקנייה הבאה. אפשר להסיר את עצמכם בכל רגע.' })),
     el('label', { className: 'ok' }, terms, el('span', {}, 'קראתי ואישרתי את ', el('a', { href: '#takanon', textContent: 'התקנון', onclick: (e) => { e.preventDefault(); doc('takanon', over); } }))), err,
     go, bit, wait, el('p', { textContent: TRY ? 'ניסוי בלי תשלום, והסרטון יישלח רק למייל של מיטל' : API ? `${g.inv ? 'ההזמנה המונפשת' : 'הברכה'} יוצאת אליכם אחרי התשלום, ואפשר לבטל עד 10 דקות מרגע ההזמנה` : 'משלמים בכרטיס אשראי או בביט, ואפשר לבטל עד 10 דקות מרגע ההזמנה', style: 'text-align:center' })); price(); if (S.kod && !off && API && !okMail()) test.click(); // הקוד מהמועדון כבר בפנים
 }
@@ -395,7 +405,7 @@ async function present(key) {
   const shut = () => { if (me === turn) z.shut(() => { end.inert = false; }); };
   /* בסוף הסרטון נחתמת החותמת, כמו בסרטון שנשמר, ואז הוילון נסגר */
   const seal = () => { const g = gp, l = el('canvas', { width: W, height: W * 16 / 9 }), q = l.getContext('2d'), t0 = performance.now(); q.drawImage(g.v, 0, 0, l.width, l.height); q.drawImage(g.c, 0, 0); g.stop(); const step = () => { if (g !== gp || g.intro) return; const n = calm ? 59 : Math.min(59, Math.floor((performance.now() - t0) / 1000 * 24)); stamp(g.x, W, l, n); if (n < 59) requestAnimationFrame(step); else setTimeout(shut, calm ? 0 : 500); }; requestAnimationFrame(step); };
-  const g = gp = new Player(scr, r.id, () => s, { w: W, end: seal }); g.v.preload = 'auto'; pack.prepend(el('i', { className: 'far', style: `background-image:url(a/${r.id}.jpg)` }), scr);
+  const g = gp = new Player(scr, r.id, () => s, { w: W, end: seal }); g.v.preload = 'auto'; pack.prepend(el('i', { className: 'far', style: `background-image:url(a/${film(r.id, s)}.jpg)` }), scr);
   /* הקול מתנגן מנגן שנפתח כבר בלחיצה, אחרת טלפונים חוסמים אותו */
   let said; if (vo) { vo.onended = () => (g.v.volume = 1); g.v.addEventListener('timeupdate', () => { if (g.intro && !said && g.v.currentTime >= at) { said = true; g.v.volume = .26; vo.play().catch(() => {}); } }); }
   const start = () => { on = true; vo?.pause(); g.whole(); if (vo) { said = false; vo.currentTime = 0; g.say = vo; } };
@@ -412,7 +422,7 @@ async function present(key) {
 }
 
 /* ---------- ההזמנות המונפשות: לחיצה פותחת אותן מאחורי הוילון, ומשם מזמינים כמו כל ברכה ---------- */
-$('hzl').append(...CATS.find((c) => c.inv).g.flatMap(([o, l]) => Object.entries(l).map(([id, n]) => el('li', {}, el('a', { href: '#k-' + id }, el('i', {}, Object.assign(new Image(), { src: `a/h/${id}.jpg`, alt: '', width: 540, height: 960, loading: 'lazy' })), el('b', { textContent: n }), el('span', { textContent: o }), el('span', { className: 'vh', textContent: ', לצפייה בסרטון' }))))));
+$('hzl').append(...CATS.find((c) => c.inv).g.flatMap(([o, l]) => Object.entries(l).map(([id, n]) => el('li', {}, el('a', { href: '#k-' + id }, el('i', {}, Object.assign(new Image(), { src: faceOf(id), alt: '', width: 540, height: 960, loading: 'lazy' })), el('b', { textContent: n }), el('span', { textContent: o }), el('span', { className: 'vh', textContent: ', לצפייה בסרטון' }))))));
 
 /* ככה זה עובד: שלוש תמונות חיות. השם נכתב לבד על הברכה */
 { const box = document.querySelector('.how'), who = ['נועה', 'סבתא', 'איתי'], txt = $('hw'); let n = 0, k = 0, tm, t = ''; const p = new Player($('hs'), 'bday3', () => ({ who: t }), { full: true });
