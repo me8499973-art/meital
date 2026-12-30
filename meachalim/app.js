@@ -1,5 +1,7 @@
 import { G, Player, ready, make, stamp, pic, MAXF, PER, pages, frames, SND } from './greet.js';
 import { DOCS, ADDR } from './docs.js';
+import { LUACH } from './luach.js';
+import { door } from './door.js';
 import { Curtain, BH } from './curtain.js';
 import { makeShop, CATS, inCat, nameOf, EX, LIKE } from './shop.js';
 /* ---------- שתי ההגדרות של החנות ---------- */
@@ -94,13 +96,13 @@ let rec; const voiceBox = () => { const T = talk(S.id), t = el('p', {}), bar = e
   inp.onchange = () => { const f = inp.files[0]; inp.value = ''; if (f) keep(f); }; x.onclick = () => { pic.voice = null; show(); }; show(); return el('div', { className: 'box own' }, el('h3', { ariaLevel: '2', textContent: 'ברכה בהקלטה, בקול שלכם' }), t, b, el('div', { className: 'go' }, go, inp, lab, x)); };
 
 /* ---------- שעות הפעילות: אותו חישוב כמו בקוד הסוכן, לפי השעון בישראל ---------- */
-const HOLY = '2027-04-22 2027-04-28 2027-06-11 2027-10-02 2027-10-03 2027-10-11 2027-10-16 2027-10-23 2028-04-11 2028-04-17 2028-05-31 2028-09-21 2028-09-22 2028-09-30 2028-10-05 2028-10-12 2029-03-31 2029-04-06 2029-05-20 2029-09-10 2029-09-11 2029-09-19 2029-09-24 2029-10-01'.split(' '), DAY = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-const israel = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' })), holy = (t, d = 0) => { const n = new Date(t); n.setDate(n.getDate() + d); return HOLY.includes([n.getFullYear(), String(n.getMonth() + 1).padStart(2, '0'), String(n.getDate()).padStart(2, '0')].join('-')); };
-const hours = (t) => (t.getDay() === 6 || holy(t) ? null : t.getDay() === 5 || holy(t, 1) ? [OPEN === '24' ? 0 : 8, 13] : OPEN === '24' ? [0, 24] : [8, 23]);
+const DAY = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const israel = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jerusalem' })), rest = (t, d = 0) => LUACH.rest(LUACH.day(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())) + d);
+const hours = (t) => (rest(t) ? null : rest(t, 1) ? [OPEN === '24' ? 0 : 8, 13] : OPEN === '24' ? [0, 24] : [8, 23]);
 const due = (now = israel()) => { const w = hours(now), t = new Date(now); if (w && now.getHours() >= w[0] && now.getHours() < w[1]) { t.setMinutes(Math.ceil((now.getMinutes() + 30) / 5) * 5, 0, 0); if (t.getDate() === now.getDate()) return `היום עד ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`; return 'הלילה, תוך חצי שעה'; } if (w && now.getHours() < w[0]) return 'הבוקר עד 9:00'; do t.setDate(t.getDate() + 1); while (!hours(t)); return (t - now < 9e7 ? 'מחר בבוקר' : 'ביום ' + DAY[t.getDay()] + ' בבוקר') + ' עד 9:00'; };
 /* סוף חישוב השעות */
 const SOON = OPEN === '24' ? 'תוך חצי שעה' : 'תוך שעה בשעות הפעילות';
-$('hq').textContent = (OPEN === '24' ? 'תוך חצי שעה, 24 שעות ביממה. ביום שישי ובערב חג אנחנו עובדים עד 13:00, ובשבת ובחג נחים. ברכה שהוזמנה בשבת מגיעה ביום ראשון עד 9:00.' : 'תוך שעה, בימים ראשון עד חמישי בין 8:00 ל-23:00, וביום שישי ובערב חג בין 8:00 ל-13:00. ברכה שהוזמנה בלילה מגיעה בבוקר עד 9:00, וברכה שהוזמנה בשבת מגיעה ביום ראשון עד 9:00.') + ' ציור מתמונה (90 ₪) מוכן תוך יום עסקים אחד.';
+$('hq').textContent = (OPEN === '24' ? 'תוך חצי שעה, 24 שעות ביממה. בשבת ובחג החנות סגורה, וברכה שכבר קניתם נפתחת תמיד. ברכה שהוזמנה ביום שישי אחרי 13:00 או במוצאי שבת מגיעה ביום ראשון עד 9:00.' : 'תוך שעה, בימים ראשון עד חמישי בין 8:00 ל-23:00, וביום שישי ובערב חג בין 8:00 ל-13:00. ברכה שהוזמנה בלילה מגיעה בבוקר עד 9:00, וברכה שהוזמנה בשבת מגיעה ביום ראשון עד 9:00.') + ' ציור מתמונה (90 ₪) מוכן תוך יום עסקים אחד.';
 
 /* חתימה עם שם של משפחה, תאריך, מקום ושמות הנכדים הם רק דוגמה. עד שלא כותבים את האמיתיים אי אפשר לשלם */
 const SAMPLE = /משפחת|סבא/, must = (g) => SAMPLE.test(g.from), OPT = ['kid', 'time'];
@@ -279,12 +281,16 @@ function placed() {
   const more = () => el('a', { className: 'link', href: '#berachot', textContent: 'לברכה נוספת' }), help = () => el('a', { className: 'link', target: '_blank', rel: 'noopener', href: wa(g ? `היי, יש לי שאלה על הזמנה מספר ${o.no}` : 'היי, יש לי שאלה על הזמנה באתר'), textContent: 'שאלה? כתבו לנו' });
   if (act === 'lost') return show('חזרתם מדף התשלום', P('ההזמנה לא נפתחה בדפדפן הזה. אם התשלום עבר, מגיע אליכם מייל עם מספר ההזמנה.'), P('אם לא הגיע מייל, כתבו לנו לפני שמשלמים שוב'), help());
   /* מה שהשרת קבע. מכאן אין יותר תשלום על ההזמנה הזאת */
-  const settled = (st) => { if (!['paid', 'part', 'off'].includes(st)) return false; o.wait = false; o.st = st; if (st !== 'off') clean(); save(); if (me === turn) last(); return true; };
+  const settled = (st) => { if (!['paid', 'part', 'off'].includes(st)) return false; o.wait = false; o.st = st; if (st !== 'off') clean(); save(); if (me === turn) { last(); watch(); } return true; };
   const last = () => o.st === 'off' ? show('ההזמנה בוטלה', P('אי אפשר לשלם עליה יותר, ואם שילמתם הכסף יחזור אליכם'), help(), more())
     : o.st === 'part' ? show('התקבל תשלום חלקי', P('הסכום שהתקבל נמוך מהמחיר. ההזמנה שמורה, ואנחנו נחזור אליכם.'), help())
     : o.test ? show('הזמנת הניסוי נרשמה', P((o.st ? 'תשלום הניסיון התקבל. ' : 'אין בה תשלום. ') + 'הסוכן בודק אותה תוך רבע שעה, בשעות הפעילות, ואז היא מחכה לאישור במסך הניהול.'), P('אחרי האישור הברכה מגיעה למייל של מיטל'), fix(o.id), more())
-    : show('התשלום התקבל', P(`תודה! הברכה תגיע ${o.id === 'photo' ? 'תוך יום עסקים אחד' : SOON} למייל `, to()), ...(o.hand ? [P('לפני השליחה אני, מיטל, עוברת על הברכה בעצמי, כדי שהכול יהיה מושלם')] : []), fix(o.id), more());
-  if (!o.wait && (o.st || o.test)) return last();
+    : show('התשלום התקבל', P(`תודה! הברכה תגיע ${o.id === 'photo' ? 'תוך יום עסקים אחד' : SOON} למייל `, to(), ', וגם תופיע כאן, עם כפתור לשליחה בוואטסאפ'), ...(o.hand ? [P('לפני השליחה אני, מיטל, עוברת על הברכה בעצמי, כדי שהכול יהיה מושלם')] : []), fix(o.id), more());
+  /* הברכה מוכנה: רואים אותה, ובלחיצה אחת בוחרים למי לשלוח בוואטסאפ. אותו קישור מגיע גם במייל */
+  const ready = (u) => { const m = headOf(o.id, '') + '\n' + u; show('הברכה מוכנה', P('פתחו אותה, ראו שהכול כמו שרציתם, ושלחו'), el('a', { className: 'btn wide', target: '_blank', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent(m), textContent: 'לשלוח בוואטסאפ' }), el('a', { className: 'btn two wide', target: '_blank', rel: 'noopener', href: u, textContent: 'לראות את הברכה' }), P('הקישור נשלח גם למייל ', to()), help(), more()); };
+  /* שואלים את השרת פעם בחצי דקה, כל עוד הדף פתוח */
+  const watch = async () => { if (me !== turn || !o.pk || o.st === 'off' || o.st === 'part') return; if (!document.hidden) try { const r = await askPay(o); if (me !== turn) return; if (/^https?:\/\//.test(r.link ?? '')) { o.st ||= 'paid'; save(); return ready(r.link); } if (r.st === 'off' && o.st !== 'off') { o.st = 'off'; save(); return last(); } } catch (x) { if (!x.user) console.error(x); } setTimeout(watch, 3e4); };
+  if (!o.wait && (o.st || o.test)) { last(); watch(); return; }
   const pay = (t, fresh, by = '') => { const b = el('button', { type: 'button', className: by ? 'btn two wide' : 'btn wide', textContent: t, onclick: () => open(b, fresh, by) }); return b; };
   const pays = (fresh) => [pay(`לשלם בכרטיס אשראי, ${o.price} ₪`, fresh), pay(`לשלם בביט, ${o.price} ₪`, fresh, 'bit')];
   /* מבקשים דף תשלום. השרת בודק קודם אם כבר שולם, כדי שאף אחד לא ישלם פעמיים */
@@ -432,6 +438,7 @@ function bitulAsk() {
 }
 const V = { order, friend, done, gift, bitul, hasara };
 function route() {
+  if (document.body.classList.contains('sagur')) return; // הדלת סגורה, לא מעלים מאחוריה כלום
   const [h, key] = location.hash.slice(1).split('='), kid = h?.startsWith('k-') && inCat(h.slice(2)) >= 0 ? h.slice(2) : '', ci = CATS.findIndex((c) => c.key === h && (c.g.length || c.hub)), k = V[h] ? h : 'home', now = kid || (ci >= 0 ? '@' + ci : '');
   document.querySelector('#order .top .link').href = '#' + CATS[inCat(S.id)].key;
   if (rec) rec.stop(); turn++; if (vil?.c) vil.c.off = true; gp?.stop(); gp = null; if (held) { Object.assign(pic, held); held = null; } if (k !== 'gift') $('gb').replaceChildren(); for (const i of ['home', 'order', 'friend', 'done', 'gift']) $(i).hidden = i !== (k === 'bitul' || k === 'hasara' ? 'done' : k);
@@ -445,5 +452,8 @@ function route() {
 /* חזרו מדף התשלום. הכתובת אומרת רק שחזרו, לא ששולם. את זה בודקים מול השרת */
 { const b = /^(ok|no)/.exec(new URLSearchParams(location.search).get('tashlum') ?? '')?.[1]; if (b && API) { history.replaceState(null, '', location.pathname + '#done'); if (S.last?.wait) { S.last.back = b; save(); } else if (!S.last) next = 'lost'; } }
 addEventListener('pageshow', (e) => { if (e.persisted && location.hash === '#done') route(); });
-ready.then(() => { addEventListener('hashchange', route); route(); document.body.dataset.ready = 1; });
+/* בשבת ובחג הדלת סגורה, והחנות לא נטענת מאחוריה. מי שבאמצע הזמנה מקבל הודעה רבע שעה לפני.
+   מה שכבר נקנה פתוח תמיד: ברכה מהקישור, הזמנה ששולמה, מי שחזר מדף התשלום, ביטול והסרה מהרשימה */
+const free = () => /^#(gift=.|bitul|hasara)/.test(location.hash) || (location.hash === '#done' && (!S.last || !S.last.wait || S.last.back === 'ok'));
+door(() => ready.then(() => { addEventListener('hashchange', route); route(); document.body.dataset.ready = 1; }), () => { turn++; gp?.stop(); ed?.stop(); fp?.stop(); shop.sleep(); if (dlg.open) dlg.close(); if (over.open) over.close(); }, free);
 

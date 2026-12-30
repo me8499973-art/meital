@@ -14,6 +14,16 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{scroll-behavior:smooth}
 body{margin:0;background:var(--walnut);color:var(--ink);font:400 19px/1.6 Heebo,Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:Frank,serif;font-weight:400;margin:0;line-height:1.14;text-wrap:balance}h2{font-size:clamp(36px,4vw,58px)}h3{font-size:29px}
+/* הדלת הסגורה בשבת ובחג. השלט ריק בתמונה, והמילה יושבת עליו לפי המקום שלו באחוזים */
+body.sagur{overflow:hidden;background:#1F1A14}body.sagur>:not(#door){display:none!important}
+#door{position:fixed;inset:0;overflow:hidden;color:#FFF6E4;text-align:center;outline:none}
+.dr{position:absolute;inset:50% auto auto 50%;translate:-50% -50%;width:max(100vw,179.17svh);aspect-ratio:1376/768;background:url(a/delet.webp) 0 0/100% 100%;container-type:inline-size}
+.sg{position:absolute;left:39.6%;top:40.5%;width:20.7%;height:17.3%;display:grid;place-items:center}.sg b{font:500 7.6cqw/1 Frank,serif;color:#4A2E18;letter-spacing:.02em}
+.dt{position:absolute;inset:auto 0 0;padding:90px 24px max(30px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:8px;background:linear-gradient(#1F140A00,#1F140AE6 62%)}
+.dt img{width:150px;height:auto}.dt h1{font-size:clamp(40px,5vw,72px)}.dt p{font-size:clamp(20px,1.7vw,26px)}
+@media(max-aspect-ratio:4/5){.dr{width:max(100vw,55.81svh);aspect-ratio:768/1376;background-image:url(a/delet-m.webp)}.sg{left:35.4%;top:49.7%;width:29.4%;height:10.2%}.sg b{font-size:11cqw}
+ .dt{inset:0 0 auto;padding:max(26px,env(safe-area-inset-top)) 22px 80px;background:linear-gradient(#1F140AE6 45%,#1F140A00)}.dt h1{font-size:46px}}
+#soon{position:fixed;z-index:60;inset:14px 14px auto;margin-inline:auto;width:fit-content;padding:10px 22px;background:#F6EAD3;color:#3A2213;font-size:18px;box-shadow:0 8px 30px #0004}
 p{margin:0;max-width:54ch;text-wrap:pretty}a{color:inherit}button,input,textarea{font:inherit;color:inherit;border-radius:0}button{cursor:pointer}
 :focus-visible{outline:3px solid #8A4B12;outline-offset:4px}.dk :focus-visible{outline-color:#FFE9BD}
 .w{width:min(1180px,100% - 44px);margin-inline:auto}.big{font-size:clamp(19px,1.5vw,22px);line-height:1.55}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -206,13 +216,13 @@ main:focus{outline:none}.jump{position:fixed;inset-block-start:-80px;inset-inlin
 <section class="sec dk rule" id="eich"><div class="w"><h2>ככה זה עובד</h2><div class="how">
 <div><h3>בוחרים</h3><p>לוחצים על ברכה ורואים את הסרטון עד הסוף</p></div>
 <div><h3>כותבים</h3><p>כותבים שם וכמה מילים, ואפשר גם להוסיף הקלטה של עשר שניות בקול שלכם, בלי תוספת מחיר. רואים הכול לפני שמשלמים.</p></div>
-<div><h3>שולחים</h3><p>הסרטון מגיע במייל תוך חצי שעה, ביום ובלילה, ואתם מעבירים אותו בוואטסאפ</p></div></div></div></section>
+<div><h3>שולחים</h3><p>הברכה מגיעה תוך חצי שעה, במייל וגם במסך ההזמנה, ובלחיצה אחת שולחים אותה בוואטסאפ</p></div></div></div></section>
 
 <section class="sec" id="haverot"><div class="w two2"><div><h2>כל החברות בסרטון אחד</h2><p class="big">כל חברה מקבלת בלון משלה, עם השם והמילים שלה, ואפשר להוסיף כמה חברות שרוצים</p><p class="big">50 ₪ לברכה כולה, ולחמש חברות יוצא 10 ₪ לכל אחת</p><label class="l try" for="bn">כתבו שם, ותראו אותו על בלון<input id="bn" maxlength="9" autocomplete="off" placeholder="השם שלכם"></label><div class="go"><a class="btn" href="#order" data-go="friends">לפתוח ברכה מהחברות</a></div></div><div class="arch" role="img" aria-label="צרור בלונים, על כל בלון שם של חברה"><div id="ex"></div></div></div></section>
 
 <section class="sec" id="sheelot"><div class="w qa"><h2>שאלות נפוצות</h2><div>
-<details open><summary>תוך כמה זמן מקבלים?</summary><p id="hq">תוך חצי שעה, 24 שעות ביממה. ביום שישי ובערב חג אנחנו עובדים עד 13:00, ובשבת ובחג נחים. ברכה שהוזמנה בשבת מגיעה ביום ראשון עד 9:00. ציור מתמונה (90 ₪) מוכן תוך יום עסקים אחד.</p></details>
-<details><summary>איך שולחים את הברכה?</summary><p>הברכה מגיעה אליכם במייל עם קישור. פותחים, רואים שהכול כמו שרציתם ומעבירים את הקישור בוואטסאפ, בלי להתקין כלום.</p></details>
+<details open><summary>תוך כמה זמן מקבלים?</summary><p id="hq">תוך חצי שעה, 24 שעות ביממה. בשבת ובחג החנות סגורה, וברכה שכבר קניתם נפתחת תמיד. ברכה שהוזמנה ביום שישי אחרי 13:00 או במוצאי שבת מגיעה ביום ראשון עד 9:00. ציור מתמונה (90 ₪) מוכן תוך יום עסקים אחד.</p></details>
+<details><summary>איך שולחים את הברכה?</summary><p>הברכה מגיעה אליכם במייל, ומופיעה גם במסך ההזמנה באתר. פותחים, רואים שהכול כמו שרציתם, לוחצים על לשלוח בוואטסאפ ובוחרים למי. בלי להתקין כלום.</p></details>
 <details><summary>איפה משלמים?</summary><p>בכרטיס אשראי או בביט, בדף של חברת הסליקה. פרטי הכרטיס לא עוברים דרך האתר שלנו ולא נשמרים אצלנו.</p></details>
 <details><summary>אפשר לתקן אחרי שכתבנו?</summary><p>עד התשלום משנים כמה שרוצים ורואים כל שינוי על הסרטון. אם מצאתם טעות אחרי שהסרטון הגיע, עונים למייל עם הפרטים הנכונים, ואנחנו מתקנים.</p></details>
 <details><summary>אפשר לבטל?</summary><p>כן, עד 10 דקות מרגע ההזמנה, וקישור לביטול מחכה לכם במייל. אחרי 10 דקות אנחנו מתחילים להכין את הסרטון במיוחד בשבילכם.</p></details>
