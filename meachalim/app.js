@@ -1,7 +1,8 @@
-import { G, Player, ready, make, stamp, pic, MAXF, PER, pages, frames, SND } from './greet.js';
+import { G, Player, ready, make, stamp, pic, MAXF, PER, pages, frames, loud } from './greet.js';
 import { DOCS, ADDR } from './docs.js';
 import { LUACH } from './luach.js';
 import { door } from './door.js';
+import { knisa } from './knisa.js';
 import { Curtain, BH } from './curtain.js';
 import { makeShop, CATS, inCat, nameOf, EX, LIKE } from './shop.js';
 /* ---------- שתי ההגדרות של החנות ---------- */
@@ -48,18 +49,16 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches || ACC.includ
 const spot = (t) => (!t ? '#home' : t[0] === '@' ? '#' + CATS[t.slice(1)].key : '#k-' + t);
 const at = (t, how) => { const h = spot(t); if (how === 'up' && history.state?.from === h) { history.back(); return true; } if (how) history.replaceState(history.state, '', h); else history.pushState({ from: location.hash || '#home' }, '', h); return false; };
 /* רוצים לשנות משהו? הודעה לוואטסאפ עם שם הברכה בלבד, בלי שום פרט שכתבו */
-const fixUrl = (id) => wa(`שלום, אני רוצה לשנות משהו בברכה '${nameOf(id)}'`);
+const fixUrl = (id) => wa(`שלום, אני רוצה לשנות משהו ${G[id].inv ? 'בהזמנה' : 'בברכה'} '${nameOf(id)}'`);
 const fix = (id) => el('a', { className: 'btn two wide fix', target: '_blank', rel: 'noopener', href: fixUrl(id), ariaLabel: 'רוצים לשנות משהו? כתבו לנו (נפתח בוואטסאפ, בחלון חדש)', textContent: 'רוצים לשנות משהו? כתבו לנו' });
 document.querySelectorAll('[data-us]').forEach((a) => Object.assign(a, { href: wa('שלום, יש לי שאלה על הברכות באתר'), target: '_blank', rel: 'noopener', ariaLabel: 'יצירת קשר, נפתח בוואטסאפ בחלון חדש' }));
-const shop = makeShop({ calm, who: () => S.who, setWho: (v) => { S.who = v; save(); }, nav: at, fix: fixUrl, photo: wa('היי, אשמח להזמין ברכה מהתמונה של היולדת'), buy: (id) => { go(id); location.hash = 'order'; }, invite: (id) => openHz(id) });
+const shop = makeShop({ calm, who: () => S.who, setWho: (v) => { S.who = v; save(); }, nav: at, fix: fixUrl, photo: wa('היי, אשמח להזמין ברכה מהתמונה של היולדת'), buy: (id) => { go(id); location.hash = 'order'; }, record: (id) => { go(id); toVoice = true; location.hash = 'order'; } });
 /* בחירה בין העיצובים של אותה ברכה, לפי השמות שלהם */
 const styles = (id, on) => { const l = ALTS(id); if (l.length < 2) return null; const w = el('div', { className: 'alts', role: 'group', ariaLabel: 'בחירת עיצוב' }, ...l.map((k) => el('button', { type: 'button', textContent: nameOf(k), ariaPressed: String(k === id), onclick: () => on(k) }))); return w; };
 /* בזמן שרואים את החנות עצמה, בטלפון שני הכפתורים העגולים עומדים למעלה ולא על הדלפק */
 new IntersectionObserver(([e]) => $('home').classList.toggle('inshop', e.intersectionRatio > .5), { threshold: [0, .5, 1] }).observe($('shop'));
 /* בטלפון: יורדים בדף, והכפתורים הצפים מפנים את המקום לטקסט. עולים קצת, והם חוזרים */
 { const sv = document.querySelector('.svc'); let y = 0; addEventListener('scroll', () => { const n = scrollY, end = n + innerHeight > document.documentElement.scrollHeight - 60; if (Math.abs(n - y) < 8 && !end) return; sv.classList.toggle('shy', n > y && !end); y = n; }, { passive: true }); }
-/* הודעה על עוזרת אישית, משורה אחת בתחתית */
-$('yw').href = wa('היי מיטל, הגעתי ממאחלים בקליק ואשמח לשמוע על עוזרת אישית מרחוק');
 const row = (w, i, del) => { const c = el('i'); c.style.setProperty('--c', COL[i % 8]); return el('li', {}, c, el('div', {}, el('b', { textContent: w.t }), el('span', { textContent: w.n })), del ? el('button', { type: 'button', textContent: '×', ariaLabel: `להסיר את הברכה של ${w.n}`, onclick: del }) : null); };
 /* הברכה מכל החברות, כמו שהיא באמת. מה שכותבים בשדה עולה על הבלון הראשון */
 const PALS = [['דנה', 'המון נחת'], ['שירה', 'חיבוק ענק'], ['רונית', 'לישון כשאפשר'], ['יעל', 'מתגעגעות']]; let pals;
@@ -93,7 +92,7 @@ let rec; const voiceBox = () => { const T = talk(S.id), t = el('p', {}), bar = e
   const keep = async (blob) => { try { const c = new OfflineAudioContext(1, 1, 48000), d = await c.decodeAudioData(await blob.arrayBuffer()); if (d.duration < .5) return show('ההקלטה קצרה מדי, נסו שוב'); if (pic.voice) URL.revokeObjectURL(pic.voice.url); pic.voice = { blob, url: URL.createObjectURL(blob), sec: d.duration }; if (!t.isConnected && !$('order').hidden) return order(); show(); } catch { show('את ההקלטה הזאת לא הצלחנו לפתוח, נסו להקליט כאן'); } };
   go.onclick = async () => { if (rec) return rec.stop(); let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch { return show('אין גישה למיקרופון: אשרו אותו בדפדפן או צרפו הקלטה'); }
     ed.stop(); const parts = [], t0 = performance.now(); rec = new MediaRecorder(st); rec.ondataavailable = (e) => parts.push(e.data); const tm = setInterval(() => { const s = (performance.now() - t0) / 1000; bar.style.width = s / T * 100 + '%'; t.textContent = `מקליטים, נשארו ${Math.max(0, Math.ceil(T - s))} שניות`; if (s >= T && rec?.state === 'recording') rec.stop(); }, 100); rec.onstop = () => { clearInterval(tm); st.getTracks().forEach((k) => k.stop()); const ty = rec.mimeType; rec = null; keep(new Blob(parts, { type: ty })); ed.play(); }; rec.start(); show(); b.hidden = false; go.textContent = 'לסיים'; };
-  inp.onchange = () => { const f = inp.files[0]; inp.value = ''; if (f) keep(f); }; x.onclick = () => { pic.voice = null; show(); }; show(); return el('div', { className: 'box own' }, el('h3', { ariaLevel: '2', textContent: 'ברכה בהקלטה, בקול שלכם' }), t, b, el('div', { className: 'go' }, go, inp, lab, x)); };
+  inp.onchange = () => { const f = inp.files[0]; inp.value = ''; if (f) keep(f); }; x.onclick = () => { pic.voice = null; show(); }; show(); return el('div', { className: 'box own kolbox' }, el('h3', { ariaLevel: '2', textContent: 'ברכה בהקלטה, בקול שלכם' }), t, b, el('div', { className: 'go' }, go, inp, lab, x)); };
 
 /* ---------- שעות הפעילות: אותו חישוב כמו בקוד הסוכן, לפי השעון בישראל ---------- */
 const DAY = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
@@ -105,15 +104,15 @@ const SOON = OPEN === '24' ? 'תוך חצי שעה' : 'תוך שעה בשעות 
 $('hq').textContent = (OPEN === '24' ? 'תוך חצי שעה, 24 שעות ביממה. בשבת ובחג החנות סגורה, וברכה שכבר קניתם נפתחת תמיד. ברכה שהוזמנה ביום שישי אחרי 13:00 או במוצאי שבת מגיעה ביום ראשון עד 9:00.' : 'תוך שעה, בימים ראשון עד חמישי בין 8:00 ל-23:00, וביום שישי ובערב חג בין 8:00 ל-13:00. ברכה שהוזמנה בלילה מגיעה בבוקר עד 9:00, וברכה שהוזמנה בשבת מגיעה ביום ראשון עד 9:00.') + ' ציור מתמונה (90 ₪) מוכן תוך יום עסקים אחד.';
 
 /* חתימה עם שם של משפחה, תאריך, מקום ושמות הנכדים הם רק דוגמה. עד שלא כותבים את האמיתיים אי אפשר לשלם */
-const SAMPLE = /משפחת|סבא/, must = (g) => SAMPLE.test(g.from), OPT = ['kid', 'time'];
-const lack = (g, b) => { if (g.self && !(S.msg[b] ?? '').trim()) return ['מה נולד? בחרו או כתבו במילים שלכם', 'msg']; for (const [n, q] of g.fields ?? []) if (!OPT.includes(n) && !(S.f[n] ?? '').trim()) return ['חסר: ' + q.split('?')[0], 'f-' + n]; if ((S.f.kids ?? '').split(/[,،\n]/).filter((x) => x.trim()).length > 7 && g.names) return ['אפשר עד 7 שמות', 'f-kids']; if (must(g) ? !(S.from[b] ?? '').trim() : S.from[b] != null && !S.from[b].trim()) return ['חסרה החתימה', 'from']; return null; };
+const SAMPLE = /משפחת|סבא/, must = (g) => SAMPLE.test(g.from), OPT = ['kid', 'time', 'mid', 'more'];
+const lack = (g, b) => { if (g.self && !(S.msg[b] ?? '').trim()) return ['מה נולד? בחרו או כתבו במילים שלכם', 'msg']; for (const [n, q] of g.fields ?? []) if (!(OPT.includes(n) && !(g.inv && n === 'time')) && !(S.f[n] ?? '').trim()) return [g.inv ? { when: 'חסר היום', time: 'חסרה השעה', place: 'חסר המקום' }[n] ?? 'חסרה הכותרת' : 'חסר: ' + q.split('?')[0], 'f-' + n]; if ((S.f.kids ?? '').split(/[,،\n]/).filter((x) => x.trim()).length > 7 && g.names) return ['אפשר עד 7 שמות', 'f-kids']; if (must(g) ? !(S.from[b] ?? '').trim() : S.from[b] != null && !S.from[b].trim()) return ['חסרה החתימה', 'from']; return null; };
 /* כמה זמן נשאר לקול בכל ברכה */
 const talk = () => 10;
 /* כתיבת הברכה */
 let ed, fp, view, page = 0;
 const field = (label, input, small) => el('label', { className: 'l' }, label, input, small ? el('small', { textContent: small }) : null);
 const inp = (id, v, max, ph, on) => el('input', { id, value: v, maxLength: max, placeholder: ph, autocomplete: 'off', oninput: (e) => { on(e.target.value); save(); ed.paint(); } });
-const go = (id) => { S.id = id; page = 0; save(); };
+let toVoice = false; const go = (id) => { S.id = id; page = 0; save(); };
 function order() {
   const id = S.id, g = G[id], f = $('of'), err = el('p', { className: 'err', role: 'alert', hidden: true });
   document.querySelector('#pv .bg i').style.backgroundImage = `url(a/${id}.jpg)`;
@@ -121,24 +120,26 @@ function order() {
   const pay = () => { const m = API && rec ? ['ההקלטה עוד רצה, קודם לחצו על לסיים'] : !S.who.trim() && !g.solo && !g.self ? [g.w ? 'חסר השם של מי שמקבל את הברכה' : 'חסר השם של היולדת', 'who'] : g.group && !S.wishes.length ? ['עוד אין ברכות על הבלונים', 'mn'] : lack(g, base(S.id)); if (m) { err.textContent = m[0]; err.hidden = false; $(m[1])?.focus(); return; } err.hidden = true; checkout(); };
   const b = base(id), pickS = styles(id, (n) => { if (rec) rec.stop(); S.id = n; save(); order(); ed.play(); }), k = [el('div', {}, el('h2', { ariaLevel: '1', textContent: nameOf(S.id) }), el('p', { textContent: 'כל מה שכותבים כאן מופיע מיד על הסרטון', style: 'margin-top:8px' }), pickS)];
   if (!g.self && !g.solo) k.push(field('למי הברכה?', inp('who', S.who, 18, LIKE[b] ?? 'מיכל', (v) => { S.who = v; })));
-  if (g.group) k.push(group(id)); else {
-    const t = el('textarea', { id: 'msg', maxLength: g.max, value: S.msg[b] ?? (g.self ? '' : g.msg), placeholder: g.msg, oninput: (e) => { S.msg[b] = e.target.value; save(); ed.paint(); } }); k.push(field(g.w ? 'מה לכתוב?' : 'מה לכתוב לה?', t, g.self ? '' : 'אפשר להשאיר את הנוסח שלנו'));
+  if (g.group) { for (const [n, q, d, m] of g.fields ?? []) { const x = inp('f-' + n, S.f[n] ?? d, m, d, (v) => { S.f[n] = v; }); k.push(field(q, x), el('div', { className: 'ide', role: 'group', ariaLabel: 'מה נולד?' }, ...[['שיגדל בנחת', 'בן'], ['שתגדל בנחת', 'בת'], ['שיגדלו בנחת', 'תאומים']].map(([v, t]) => el('button', { type: 'button', textContent: t, onclick: () => { x.value = S.f[n] = v; save(); ed.paint(); } })))); } k.push(group(id)); } else {
+    const t = el('textarea', { id: 'msg', maxLength: g.max, value: S.msg[b] ?? (g.self ? '' : g.msg), placeholder: g.msg, oninput: (e) => { S.msg[b] = e.target.value; save(); ed.paint(); } }); if (!g.inv) k.push(field(g.w ? 'מה לכתוב?' : 'מה לכתוב לה?', t, g.self ? '' : 'אפשר להשאיר את הנוסח שלנו'));
     if (g.self) k.push(el('div', { className: 'ide', role: 'group', ariaLabel: 'מה נולד?' }, ...[['נולד לנו בן', 'בן'], ['נולדה לנו בת', 'בת'], ['נולדו לנו תאומים', 'תאומים']].map(([x, n]) => el('button', { type: 'button', textContent: n, onclick: () => { t.value = S.msg[b] = x + ',\nותודה על כל ההודעות\nוהתפילות'; save(); ed.paint(); } }))));
-    (g.fields ?? []).forEach(([n, q, d, m]) => k.push(field(q, inp('f-' + n, S.f[n] ?? (n === 'kid' ? d : ''), m, d, (v) => { S.f[n] = v; }))));
+    (g.fields ?? []).forEach(([n, q, d, m]) => k.push(field(q, inp('f-' + n, S.f[n] ?? (n === 'kid' || n === 'mid' ? d : ''), m, d, (v) => { S.f[n] = v; }))));
     if (g.self) k[1].firstChild.textContent = 'מה לכתוב לכולם?';
   }
-  k.push(field(g.self || g.solo ? 'איך לחתום?' : 'ממי הברכה?', inp('from', S.from[b] ?? (must(g) ? '' : g.from), 30, g.from, (v) => { S.from[b] = v; if (g.self) S.who = v; })));
+  if (!g.inv) k.push(field(g.self || g.solo ? 'איך לחתום?' : 'ממי הברכה?', inp('from', S.from[b] ?? (must(g) ? '' : g.from), 30, g.from, (v) => { S.from[b] = v; if (g.self) S.who = v; })));
   if (g.self) S.who = S.from[b] ?? '';
-  k.push(voiceBox()); if (g.logo) k.push(picBox('logo')); if (g.photo) k.push(picBox('photo'));
-  k.push(el('div', { className: 'sum' }, el('span', { textContent: 'תשלום חד-פעמי' }), el('strong', { id: 'cost', textContent: cost(g) + ' ₪' })), err, el('button', { className: 'btn wide', id: 'pay', textContent: 'להמשיך לתשלום', onclick: pay }), fix(S.id), el('p', { textContent: `מזמינים ומשלמים עכשיו, והברכה אצלכם במייל ${due()}, נקייה ובלי הסימן שבאמצע` }));
+  if (!g.inv) k.push(voiceBox()); if (g.logo) k.push(picBox('logo')); if (g.photo) k.push(picBox('photo'));
+  k.push(el('div', { className: 'sum' }, el('span', { textContent: 'תשלום חד-פעמי' }), el('strong', { id: 'cost', textContent: cost(g) + ' ₪' })), err, el('button', { className: 'btn wide', id: 'pay', textContent: 'להמשיך לתשלום', onclick: pay }), fix(S.id), el('p', { textContent: `מזמינים ומשלמים עכשיו, ${g.inv ? 'וההזמנה' : 'והברכה'} אצלכם במייל ${due()}, נקייה ובלי הסימן שבאמצע` }));
   f.replaceChildren(...k);
+  /* הגיעו מהכפתור להקליט ברכה: עוברים ישר לתיבת ההקלטה */
+  if (toVoice) { toVoice = false; setTimeout(() => { const v = f.querySelector('.kolbox'); if (!v || $('order').hidden) return; v.classList.add('ping'); v.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); v.querySelector('button').focus({ preventScroll: true }); }, 350); }
 }
 /* קישור אחד לכל החברות. הבלונים נשמרים אצלנו, והדף מתעדכן כשמישהי כותבת */
-const ringUrl = () => location.origin + location.pathname + '#friend=' + S.ring.key;
+const ringUrl = () => location.origin + location.pathname + '#friend=' + S.ring.key + (S.id === 'friends' ? '' : '.' + S.id);
 const ringDo = (what, more) => call(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ do: 'ring', what, ...more }) }, 45000, 'התשובה מתעכבת, נסו שוב');
 let tick;
 function pull(redraw) {
-  clearInterval(tick); if (!API || !S.ring || S.id !== 'friends') return; const own = S.ring.own;
+  clearInterval(tick); if (!API || !S.ring || !G[S.id].group) return; const own = S.ring.own;
   const go = async () => { if (document.hidden || $('order').hidden || S.ring?.own !== own) return; try { const r = await ringDo('pull', { own, who: S.who.trim(), from: S.from.friends ?? G.friends.from }); if (S.ring?.own !== own || JSON.stringify(r.wishes) === JSON.stringify(S.wishes)) return; S.wishes = r.wishes; save(); redraw(); } catch (x) { if (/כבר/.test(x.message)) { S.ring = null; save(); redraw(); } } };
   go(); tick = setInterval(go, 20000);
 }
@@ -169,13 +170,14 @@ $('pl').onclick = () => { if (ed.intro) { ed.v.currentTime = 6.3; ed.intro = fal
 
 /* הדף שהחברה רואה */
 async function friend(key) {
+  const [, look] = String(key ?? '').split('.'), fid = key ? (G[look]?.group ? look : 'friends') : G[S.id].group ? S.id : 'friends'; if (key) key = key.split('.')[0]; // העיצוב שנבחר עובר בקישור
   const f = $('ff'), far = !!key, back = document.querySelector('#friend .top .link'); back.hidden = far; let R = { who: S.who || 'מיכל', from: S.from.friends ?? G.friends.from, wishes: S.wishes };
   if (far) { const me = turn; fp?.stop(); $('fv').hidden = true; f.replaceChildren(el('h2', { ariaLevel: '1', textContent: 'רגע, פותחים את הדף' }));
     try { if (!API) throw mine('הקישור הזה עוד לא פעיל'); R = await call(API + '?b=' + encodeURIComponent(key), {}, 45000, 'התשובה מתעכבת, נסו שוב'); if (me !== turn) return; }
     catch (x) { if (me === turn) f.replaceChildren(el('h2', { ariaLevel: '1', textContent: x.user ? x.message : 'משהו השתבש, נסו שוב בעוד רגע' }), el('div', { className: 'go' }, el('button', { type: 'button', className: 'btn two', textContent: 'לנסות שוב', onclick: () => friend(key) }), el('a', { className: 'btn', href: '#home', textContent: 'לשלוח ברכה משלך' }))); return; } }
   $('fv').hidden = false; let n = '', t = ''; const who = R.who, full = R.wishes.length >= MAXF; const mine = () => ({ n: n || 'השם שלך', t: t || 'הברכה שלך' });
-  const get = () => { const base = R.wishes.length % PER, w = R.wishes.slice(R.wishes.length - base); return { who, from: R.from, wishes: [...w, mine()] }; };
-  view = get; if (far && fp && !calm) setTimeout(() => fp.play(), 0); fp ??= new Player($('fs'), 'friends', () => view(), { full: true }); fp.paint();
+  const get = () => { const base = R.wishes.length % PER, w = R.wishes.slice(R.wishes.length - base); return { who, from: R.from, f: far ? { mid: 'בשעה טובה' } : S.f, wishes: [...w, mine()] }; };
+  view = get; if (far && fp && !calm) setTimeout(() => fp.play(), 0); fp ??= new Player($('fs'), fid, () => view(), { full: true }); fp.set(fid);
   if (full) return f.replaceChildren(el('h2', { ariaLevel: '1', textContent: `כל הבלונים של ${who} כבר מלאים` }), el('p', { textContent: 'אפשר לשלוח לה ברכה משלך' }), el('a', { className: 'btn', href: '#berachot', textContent: 'לבחור ברכה' }));
   $('fv').classList.add('crop'); const err = el('p', { className: 'err', role: 'alert', hidden: true }), wt = el('input', { id: 'ft', maxLength: 20, placeholder: 'חיבוק ענק', autocomplete: 'off', oninput: (e) => { t = e.target.value; fp.paint(); } });
   const names = R.wishes.map((w) => w.n);
@@ -211,9 +213,9 @@ const packVoice = async (blob) => {
 };
 async function place() {
   const id = S.id, g = G[id], d = data(id), files = {};
-  try { for (const k of ['logo', 'photo']) if (g[k] && pic[k]) files[k] = await packPic(pic[k], k); if (pic.voice) files.voice = await packVoice(pic.voice.blob); } catch (x) { console.error(x); throw mine('לא הצלחנו לצרף את הקובץ, נסו קובץ אחר או הסירו אותו'); }
+  try { for (const k of ['logo', 'photo']) if (g[k] && pic[k]) files[k] = await packPic(pic[k], k); if (pic.voice && !g.inv) files.voice = await packVoice(pic.voice.blob); } catch (x) { console.error(x); throw mine('לא הצלחנו לצרף את הקובץ, נסו קובץ אחר או הסירו אותו'); }
   if (Object.values(files).some((f) => f.data.length > 1e7)) throw mine('הקובץ גדול מדי, נסו קובץ קטן יותר');
-  const q = JSON.stringify({ do: 'order', id, who: g.self || g.solo ? '' : S.who.trim(), from: d.from, msg: d.msg ?? '', f: Object.fromEntries((g.fields ?? []).map(([n, , v]) => [n, S.f[n] ?? (n === 'kid' ? v : '')])), wishes: g.group ? S.wishes.slice(0, MAXF).map((w) => ({ n: w.n, t: w.t })) : [], ...(g.group && S.ring && { ring: S.ring.own }), mail: S.mail.trim(), tel: S.tel, ...(join && { club: true }), ...(off && { code: off.code }), terms: true, src: source(), api: API, files, ...(TRY && { test: TRY }) });
+  const q = JSON.stringify({ do: 'order', id, who: g.self || g.solo ? '' : S.who.trim(), from: d.from, msg: d.msg ?? '', f: Object.fromEntries((g.fields ?? []).map(([n, , v]) => [n, S.f[n] ?? (n === 'kid' || n === 'mid' ? v : '')])), wishes: g.group ? S.wishes.slice(0, MAXF).map((w) => ({ n: w.n, t: w.t })) : [], ...(g.group && S.ring && { ring: S.ring.own }), mail: S.mail.trim(), tel: S.tel, ...(join && { club: true }), ...(off && { code: off.code }), terms: true, src: source(), api: API, files, ...(TRY && { test: TRY }) });
   /* אותה הזמנה בלחיצה חוזרת מקבלת את אותו סימן, וכך היא לא נרשמת פעמיים */
   if (sent?.q !== q) sent = { q, cid: [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('') };
   const r = await call(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: q.slice(0, -1) + ',"cid":"' + sent.cid + (S.by === 'bit' ? '","by":"bit"}' : '"}') }, 90000, 'התשובה מתעכבת. אפשר ללחוץ שוב, וההזמנה לא תירשם פעמיים.');
@@ -222,7 +224,7 @@ async function place() {
 }
 
 /* ההזמנה הבאה מתחילה נקייה. קורה רק אחרי שהתשלום אושר, ועד אז כל מה שכתבו נשאר */
-const clean = () => { sent = off = null; Object.assign(S, { who: '', msg: {}, from: {}, f: {}, wishes: [], ring: null }); Object.assign(pic, { logo: null, photo: null, voice: null }); };
+const clean = () => { sent = off = null; Object.assign(S, { who: '', msg: {}, from: {}, f: {}, wishes: [], ring: null, kod: '' }); Object.assign(pic, { logo: null, photo: null, voice: null }); };
 /* קוד הנחה: השרת בודק אותו מול המייל, וגם המחיר הסופי נקבע אצלו. כאן רק מראים כמה זה יוצא. off: {code, mail, percent} */
 let off = null, join = false; const post = (b, ms = 45000) => call(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }, ms, 'התשובה מתעכבת, לחצו שוב');
 const less = (g) => (off ? Math.round(cost(g) * (100 - off.percent) / 100) : cost(g));
@@ -237,25 +239,38 @@ function hasara() {
     catch (x) { if (!x.user) console.error(x); err.textContent = x.user ? x.message : 'משהו השתבש, לחצו שוב בעוד רגע'; err.hidden = false; go.disabled = false; go.textContent = 'להסיר אותי מהרשימה'; } } });
   f.replaceChildren(el('h2', { ariaLevel: '1', textContent: 'להפסיק לקבל עדכונים?' }), el('p', { textContent: 'נסיר את המייל שלכם מרשימת הדיוור' }), err, go, home);
 }
+const mailBad = (v) => { const at = v.trim(); if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(at)) return 'חסר מייל תקין'; if (/\.(con|cmo|comm|co\.li)$|@(gmial|gmal|gamil|gmai)\./i.test(at)) return 'נראה שיש טעות במייל, בדקו אותו שוב'; return ''; };
+/* מצטרפים למועדון מהאתר, גם בלי לקנות. הקוד מופיע מיד על המסך, וגם נשלח במייל */
+{ const f = $('mf'), m = $('mm'), ok = $('mo'), b = $('mb'), err = $('me'), bad = (t, x) => { err.textContent = t; err.hidden = false; x?.focus(); };
+  f.onsubmit = async (e) => {
+    e.preventDefault(); if (b.disabled) return; err.hidden = true; const no = mailBad(m.value); if (no) return bad(no, m); if (!ok.checked) return bad('כדי להצטרף, סמנו שאתם רוצים לקבל עדכונים במייל', ok);
+    b.disabled = true; b.textContent = 'רגע, מצרפים אתכם';
+    try {
+      if (!API) throw mine('ההצטרפות תיפתח עם פתיחת החנות'); const at = m.value.trim(), r = await post({ do: 'join', mail: at, yes: true, ...(TRY && { test: TRY }) }); if (!r.ok) throw mine('משהו השתבש, לחצו שוב בעוד רגע');
+      const h = el('h3', { ariaLevel: '3', tabIndex: -1, textContent: r.code ? 'ברוכים הבאים למועדון' : 'המייל הזה כבר במועדון' });
+      if (r.code) { S.kod = r.code; if (!S.mail) S.mail = at; save(); const c = el('button', { type: 'button', className: 'btn two', textContent: 'להעתיק את הקוד', onclick: async () => { try { await navigator.clipboard.writeText(r.code); c.textContent = 'הקוד הועתק'; } catch { c.textContent = r.code; } } }); f.replaceChildren(h, el('p', { textContent: `זה הקוד שלכם ל-${r.percent}% הנחה:` }), el('bdi', { className: 'kd', id: 'mk', textContent: r.code }), el('div', { className: 'go' }, el('a', { className: 'btn', href: '#hakol', textContent: 'לבחור ברכה' }), c), el('small', { textContent: (r.sent ? 'שלחנו אותו גם למייל. ' : 'כדאי לשמור אותו. ') + 'הקוד לשימוש אחד, עם המייל שכתבתם' })); }
+      else f.replaceChildren(h, el('p', { textContent: 'אם נשאר לכם קוד הנחה, שלחנו אותו שוב למייל' }), el('a', { className: 'btn', href: '#hakol', textContent: 'לבחור ברכה' }));
+      h.focus();
+    } catch (x) { if (!x.user) console.error(x); bad(x.user ? x.message : 'משהו השתבש, לחצו שוב בעוד רגע'); b.disabled = false; b.textContent = 'להצטרף ולקבל קוד'; } }; }
 /* תשלום: בחנות האמיתית הכפתור רושם את ההזמנה ועובר ישר לדף התשלום */
 function checkout() {
   const g = G[S.id], err = el('p', { className: 'err', role: 'alert', hidden: true }), mail = el('input', { id: 'cm', type: 'email', value: S.mail, placeholder: 'name@mail.com', dir: 'ltr', autocomplete: 'email', oninput: (e) => { S.mail = e.target.value; save(); if (off && off.mail !== S.mail.trim().toLowerCase()) { off = null; told('שיניתם את המייל, לחצו שוב על בדיקת הקוד'); price(); } } }), tel = el('input', { id: 'cp', type: 'tel', value: S.tel ?? '', placeholder: '050-0000000', dir: 'ltr', autocomplete: 'tel', oninput: (e) => { S.tel = e.target.value; save(); } });
   /* אישור התקנון. תמיד מתחיל בלי סימון, ובלעדיו אי אפשר להזמין. חברת הסליקה דורשת את זה */
   const terms = el('input', { type: 'checkbox', id: 'ct', required: true, onchange: () => { err.hidden = true; } });
   const wait = el('p', { role: 'status', hidden: true, textContent: 'זה לוקח קצת יותר מהרגיל, נא להשאיר את הדף פתוח' }), bad = (m, f) => { err.textContent = m; held(m, err); err.hidden = false; f?.focus(); };
-  const okMail = () => { const at = mail.value.trim(); if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(at)) return 'חסר מייל תקין'; if (/\.(con|cmo|comm|co\.li)$|@(gmial|gmal|gamil|gmai)\./i.test(at)) return 'נראה שיש טעות במייל, בדקו אותו שוב'; return ''; };
+  const okMail = () => mailBad(mail.value);
   /* מועדון: סימון חופשי, תמיד מתחיל ריק */
   join = false; const club = el('input', { type: 'checkbox', id: 'cn', onchange: () => { join = club.checked; } });
   const payText = () => (TRY ? 'לשלוח הזמנת ניסוי' : `לשלם בכרטיס אשראי, ${less(g)} ₪`), bitText = () => `לשלם בביט, ${less(g)} ₪`, sum = el('strong', {}), was0 = el('s', { hidden: true }), note = el('p', { role: 'status', id: 'cs' }), told = (t, no) => { note.textContent = t; note.className = no ? 'err' : ''; held(t, note); };
   const held = (t, box) => { const n = /שמור להזמנה (\d+)/.exec(t)?.[1]; if (n && S.last?.wait && String(S.last.no) === n) box.append(el('button', { type: 'button', className: 'btn two wide', id: 'cl', textContent: `לשלם על הזמנה ${n}`, onclick: () => { dlg.close(); location.hash = 'done'; } })); };
   const price = () => { sum.textContent = less(g) + ' ₪'; was0.hidden = !off; was0.textContent = cost(g) + ' ₪'; if (!sending) { go.textContent = payText(); bit.textContent = bitText(); } };
-  const kod = el('input', { id: 'ck', maxLength: 24, dir: 'ltr', autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, value: off?.code ?? '', oninput: () => { if (off) { off = null; price(); } told(''); }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); test.click(); } } });
+  const kod = el('input', { id: 'ck', maxLength: 24, dir: 'ltr', autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, value: off?.code ?? S.kod ?? '', oninput: () => { if (off) { off = null; price(); } told(''); }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); test.click(); } } });
   const test = el('button', { type: 'button', className: 'btn two', id: 'cb', textContent: 'לבדוק', onclick: async () => {
     if (test.disabled || sending) return; const code = kod.value.trim().toUpperCase().replace(/[\s-]/g, ''), at = mail.value.trim().toLowerCase(); if (!code) { told('כתבו את הקוד', true); return kod.focus(); } if (okMail()) { told('קודם כתבו למעלה את המייל שאליו קיבלתם את הקוד', true); return mail.focus(); }
     off = null; price(); test.disabled = true; told('בודקים');
     try { if (!API) throw mine('הקוד נבדק רק באתר הפעיל'); const r = await post({ do: 'code', code, mail: at, ...(TRY && { test: TRY }) }); if (!r.ok || !(r.percent > 0 && r.percent < 100)) throw mine('הקוד לא מתאים'); if (kod.value.trim().toUpperCase().replace(/[\s-]/g, '') !== code || mail.value.trim().toLowerCase() !== at) told(''); else { off = { code, mail: at, percent: r.percent }; told(`הקוד התקבל, ${r.percent}% הנחה`); } }
     catch (x) { if (!x.user) console.error(x); told(x.user ? x.message : 'משהו השתבש, לחצו שוב בעוד רגע', true); } finally { test.disabled = false; price(); } } });
-  const kbox = el('div', { className: 'kod', hidden: !off }, el('label', { className: 'l', htmlFor: 'ck', textContent: 'קוד ההנחה' }), kod, test), kopen = el('button', { type: 'button', className: 'link', id: 'co', textContent: 'יש לי קוד הנחה', ariaExpanded: String(!!off), onclick: () => { kbox.hidden = !kbox.hidden; kopen.setAttribute('aria-expanded', !kbox.hidden); if (!kbox.hidden) kod.focus(); } });
+  const kbox = el('div', { className: 'kod', hidden: !off && !S.kod }, el('label', { className: 'l', htmlFor: 'ck', textContent: 'קוד ההנחה' }), kod, test), kopen = el('button', { type: 'button', className: 'link', id: 'co', textContent: 'יש לי קוד הנחה', ariaExpanded: String(!!off || !!S.kod), onclick: () => { kbox.hidden = !kbox.hidden; kopen.setAttribute('aria-expanded', !kbox.hidden); if (!kbox.hidden) kod.focus(); } });
   const buy = async (by) => {
     if (sending) return; const m = okMail(); if (m) return bad(m, mail); if (!/^(\+?972|0)5\d{8}$/.test(tel.value.replace(/[\s-]/g, ''))) return bad('חסר מספר נייד תקין', tel);
     if (!terms.checked) return bad('כדי להמשיך, סמנו שקראתם ואישרתם את התקנון', terms);
@@ -263,9 +278,9 @@ function checkout() {
     S.by = by; const slow = setTimeout(() => { wait.hidden = false; }, 8000), lock = [go, bit, mail, tel, terms, club, kod, test]; sending = true; err.hidden = true; lock.forEach((x) => (x.disabled = true)); (by ? bit : go).textContent = 'שולחים את ההזמנה';
     try { const [o, pay, again] = await place(); S.last = o; S.ring = null; if (!o.wait) clean(); save(); next = !o.wait ? '' : /^https:\/\//.test(pay) ? pay : again ? 'open' : 'shut'; location.hash = 'done'; } catch (x) { if (!x.user) console.error(x); bad(x.user ? x.message : 'משהו השתבש, לחצו שוב בעוד רגע'); if (off && /קוד/.test(x.message)) { off = null; told(''); } } finally { clearTimeout(slow); sending = false; wait.hidden = true; lock.forEach((x) => (x.disabled = false)); price(); } };
   const go = el('button', { type: 'button', className: 'btn wide', id: 'gc1', textContent: payText(), onclick: () => buy('') }), bit = el('button', { type: 'button', className: 'btn two wide', id: 'gb1', textContent: bitText(), hidden: !!TRY, onclick: () => buy('bit') });
-  say(dlg, el('h3', { ariaLevel: '2', textContent: 'עוד רגע זה מוכן' }), el('div', { className: 'sum' }, el('span', { textContent: `${nameOf(S.id)}${g.self || g.solo ? '' : ', ל' + S.who}` }), el('span', { className: 'px' }, was0, ' ', sum)), field('לאיזה מייל לשלוח את הברכה?', mail), field('מספר נייד, אם נצטרך לשאול משהו', tel), el('div', {}, kopen, kbox, note), el('label', { className: 'ok' }, club, el('span', { textContent: 'אני רוצה להצטרף למועדון ולקבל במייל עדכונים ומבצעים. אחרי ההזמנה מקבלים קוד ל-10% הנחה על הקנייה הבאה. אפשר להסיר את עצמכם בכל רגע.' })),
+  say(dlg, el('h3', { ariaLevel: '2', textContent: 'עוד רגע זה מוכן' }), el('div', { className: 'sum' }, el('span', { textContent: `${nameOf(S.id)}${g.self || g.solo ? '' : ', ל' + S.who}` }), el('span', { className: 'px' }, was0, ' ', sum)), field(g.inv ? 'לאיזה מייל לשלוח את ההזמנה המונפשת?' : 'לאיזה מייל לשלוח את הברכה?', mail), field('מספר נייד, אם נצטרך לשאול משהו', tel), el('div', {}, kopen, kbox, note), el('label', { className: 'ok' }, club, el('span', { textContent: 'אני רוצה להצטרף למועדון ולקבל במייל עדכונים ומבצעים. אחרי ההזמנה מקבלים קוד ל-10% הנחה על הקנייה הבאה. אפשר להסיר את עצמכם בכל רגע.' })),
     el('label', { className: 'ok' }, terms, el('span', {}, 'קראתי ואישרתי את ', el('a', { href: '#takanon', textContent: 'התקנון', onclick: (e) => { e.preventDefault(); doc('takanon', over); } }))), err,
-    go, bit, wait, el('p', { textContent: TRY ? 'ניסוי בלי תשלום, והברכה תישלח רק למייל של מיטל' : API ? 'הברכה יוצאת אליכם אחרי התשלום, ואפשר לבטל עד 10 דקות מרגע ההזמנה' : 'משלמים בכרטיס אשראי או בביט, ואפשר לבטל עד 10 דקות מרגע ההזמנה', style: 'text-align:center' })); price();
+    go, bit, wait, el('p', { textContent: TRY ? 'ניסוי בלי תשלום, והסרטון יישלח רק למייל של מיטל' : API ? `${g.inv ? 'ההזמנה המונפשת' : 'הברכה'} יוצאת אליכם אחרי התשלום, ואפשר לבטל עד 10 דקות מרגע ההזמנה` : 'משלמים בכרטיס אשראי או בביט, ואפשר לבטל עד 10 דקות מרגע ההזמנה', style: 'text-align:center' })); price(); if (S.kod && !off && API && !okMail()) test.click(); // הקוד מהמועדון כבר בפנים
 }
 const bank = (g) => say2(el('h3', { ariaLevel: '2', textContent: 'כאן נפתח דף התשלום' }), el('p', { textContent: `הלקוחה עוברת לדף המאובטח של חברת הסליקה ומשלמת ${less(g)} ₪. פרטי הכרטיס נשארים שם, והקבלה יוצאת אליה לבד.` }), el('button', { className: 'btn wide', textContent: 'להמשיך בהדגמה, בלי לשלם', onclick: () => { dlg.close(); location.hash = 'done'; } }));
 const say2 = (...k) => dlg.replaceChildren(...k);
@@ -284,10 +299,10 @@ function placed() {
   const settled = (st) => { if (!['paid', 'part', 'off'].includes(st)) return false; o.wait = false; o.st = st; if (st !== 'off') clean(); save(); if (me === turn) { last(); watch(); } return true; };
   const last = () => o.st === 'off' ? show('ההזמנה בוטלה', P('אי אפשר לשלם עליה יותר, ואם שילמתם הכסף יחזור אליכם'), help(), more())
     : o.st === 'part' ? show('התקבל תשלום חלקי', P('הסכום שהתקבל נמוך מהמחיר. ההזמנה שמורה, ואנחנו נחזור אליכם.'), help())
-    : o.test ? show('הזמנת הניסוי נרשמה', P((o.st ? 'תשלום הניסיון התקבל. ' : 'אין בה תשלום. ') + 'הסוכן בודק אותה תוך רבע שעה, בשעות הפעילות, ואז היא מחכה לאישור במסך הניהול.'), P('אחרי האישור הברכה מגיעה למייל של מיטל'), fix(o.id), more())
-    : show('התשלום התקבל', P(`תודה! הברכה תגיע ${o.id === 'photo' ? 'תוך יום עסקים אחד' : SOON} למייל `, to(), ', וגם תופיע כאן, עם כפתור לשליחה בוואטסאפ'), ...(o.hand ? [P('לפני השליחה אני, מיטל, עוברת על הברכה בעצמי, כדי שהכול יהיה מושלם')] : []), fix(o.id), more());
+    : o.test ? show('הזמנת הניסוי נרשמה', P((o.st ? 'תשלום הניסיון התקבל. ' : 'אין בה תשלום. ') + 'הסוכן בודק אותה תוך רבע שעה, בשעות הפעילות, ואז היא מחכה לאישור במסך הניהול.'), P(g.inv ? 'אחרי האישור הסרטון מגיע למייל של מיטל' : 'אחרי האישור הברכה מגיעה למייל של מיטל'), fix(o.id), more())
+    : show('התשלום התקבל', P(`תודה! ${g.inv ? 'ההזמנה המונפשת' : 'הברכה'} תגיע ${o.id === 'photo' ? 'תוך יום עסקים אחד' : SOON} למייל `, to(), ', וגם תופיע כאן, עם כפתור לשליחה בוואטסאפ'), ...(o.hand ? [P('לפני השליחה אני, מיטל, עוברת על הסרטון בעצמי, כדי שהכול יהיה מושלם')] : []), fix(o.id), more());
   /* הברכה מוכנה: רואים אותה, ובלחיצה אחת בוחרים למי לשלוח בוואטסאפ. אותו קישור מגיע גם במייל */
-  const ready = (u) => { const m = headOf(o.id, '') + '\n' + u; show('הברכה מוכנה', P('פתחו אותה, ראו שהכול כמו שרציתם, ושלחו'), el('a', { className: 'btn wide', target: '_blank', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent(m), textContent: 'לשלוח בוואטסאפ' }), el('a', { className: 'btn two wide', target: '_blank', rel: 'noopener', href: u, textContent: 'לראות את הברכה' }), P('הקישור נשלח גם למייל ', to()), help(), more()); };
+  const ready = (u) => { const m = headOf(o.id, '') + '\n' + u; show(g.inv ? 'ההזמנה המונפשת מוכנה' : 'הברכה מוכנה', P('פתחו אותה, ראו שהכול כמו שרציתם, ושלחו'), el('a', { className: 'btn wide', target: '_blank', rel: 'noopener', href: 'https://wa.me/?text=' + encodeURIComponent(m), textContent: 'לשלוח בוואטסאפ' }), el('a', { className: 'btn two wide', target: '_blank', rel: 'noopener', href: u, textContent: g.inv ? 'לראות את הסרטון' : 'לראות את הברכה' }), P('הקישור נשלח גם למייל ', to()), help(), more()); };
   /* שואלים את השרת פעם בחצי דקה, כל עוד הדף פתוח */
   const watch = async () => { if (me !== turn || !o.pk || o.st === 'off' || o.st === 'part') return; if (!document.hidden) try { const r = await askPay(o); if (me !== turn) return; if (/^https?:\/\//.test(r.link ?? '')) { o.st ||= 'paid'; save(); return ready(r.link); } if (r.st === 'off' && o.st !== 'off') { o.st = 'off'; save(); return last(); } } catch (x) { if (!x.user) console.error(x); } setTimeout(watch, 3e4); };
   if (!o.wait && (o.st || o.test)) { last(); watch(); return; }
@@ -316,7 +331,7 @@ function placed() {
 function done() {
   if (API) return placed();
   const s = new Image(); s.src = 'a/seal.webp'; s.alt = ''; s.className = 'sew'; $('dv').replaceChildren(s);
-  $('df').replaceChildren(el('h2', { ariaLevel: '1', textContent: 'ההזמנה התקבלה' }), el('p', { className: 'big', textContent: `הברכה תגיע אליכם במייל ${due()}` }), el('p', { textContent: 'לפני השליחה אני, מיטל, עוברת על הברכה בעצמי, כדי שהכול יהיה מושלם' }), el('div', { className: 'box' }, el('h3', { ariaLevel: '2', textContent: 'רק בהדגמה' }), el('p', { textContent: 'כאן אפשר לראות כבר עכשיו מה יגיע' }), el('button', { type: 'button', className: 'btn wide', id: 'now', textContent: 'לראות את הברכה המוכנה', onclick: build })), fix(S.id));
+  $('df').replaceChildren(el('h2', { ariaLevel: '1', textContent: 'ההזמנה התקבלה' }), el('p', { className: 'big', textContent: `הברכה תגיע אליכם במייל ${due()}` }), el('p', { textContent: 'לפני השליחה אני, מיטל, עוברת על הסרטון בעצמי, כדי שהכול יהיה מושלם' }), el('div', { className: 'box' }, el('h3', { ariaLevel: '2', textContent: 'רק בהדגמה' }), el('p', { textContent: 'כאן אפשר לראות כבר עכשיו מה יגיע' }), el('button', { type: 'button', className: 'btn wide', id: 'now', textContent: 'לראות את הברכה המוכנה', onclick: build })), fix(S.id));
 }
 async function build() {
   if (busy) return; busy = true; const fill = el('i'), bar = el('div', { className: 'bar', role: 'progressbar' }, fill), v = $('dv'), f = $('df'), id = S.id, s = structuredClone(data(id)), t0 = performance.now();
@@ -390,19 +405,19 @@ async function present(key) {
     if (busy) return; busy = true; g.stop(); const fill = el('i'); end.replaceChildren(el('p', { textContent: 'מכינים את הסרטון, נא להשאיר את הדף פתוח' }), el('div', { className: 'bar', role: 'progressbar' }, fill));
     try {
       const b = await make(r.id, s, (x) => (fill.style.width = x * 100 + '%')); if (me !== turn) return; const f = new File([b], 'beracha.mp4', { type: 'video/mp4' }), u = URL.createObjectURL(b); scr.replaceWith(el('video', { src: u, controls: true, playsInline: true, preload: 'auto' }));
-      end.replaceChildren(...[el('a', { className: 'btn', href: u, download: 'ברכה.mp4', textContent: 'לשמור את הסרטון' }), navigator.canShare?.({ files: [f] }) ? el('button', { type: 'button', className: 'btn two', textContent: 'לשלוח את הסרטון', onclick: () => navigator.share({ files: [f] }).catch(() => {}) }) : null, share, own].filter(Boolean));
+      end.replaceChildren(...[el('a', { className: 'btn', href: u, download: G[r.id].inv ? 'הזמנה.mp4' : 'ברכה.mp4', textContent: 'לשמור את הסרטון' }), navigator.canShare?.({ files: [f] }) ? el('button', { type: 'button', className: 'btn two', textContent: 'לשלוח את הסרטון', onclick: () => navigator.share({ files: [f] }).catch(() => {}) }) : null, share, own].filter(Boolean));
     } catch (x) { console.error(x); if (me === turn) end.replaceChildren(el('p', { className: 'err', role: 'alert', textContent: 'הדפדפן הזה לא יודע לשמור את הסרטון. פתחו את הקישור בכרום במחשב, או כתבו לנו ונשלח לכם אותו.' }), again, share, own); } finally { busy = false; } } });
   t.textContent = headOf(r.id, s.who); p.textContent = TAP; z.say(sewn(r.id, s.who, s.from)); env.disabled = false; end.replaceChildren(own, keep, share, again, el('p', { textContent: 'הקישור פתוח 7 ימים, כדאי לשמור את הסרטון' }));
-  env.onclick = () => { if (/open|fin/.test(box.className)) return; g.v.muted = !SND; for (const m of [g.v, vo]) m?.play().then(() => { if (!on) { m.pause(); m.currentTime = 0; } }).catch(() => {}); z.open(() => { if (g === gp) start(); }); };
+  env.onclick = () => { if (/open|fin/.test(box.className)) return; g.v.muted = !loud(r.id); for (const m of [g.v, vo]) m?.play().then(() => { if (!on) { m.pause(); m.currentTime = 0; } }).catch(() => {}); z.open(() => { if (g === gp) start(); }); };
 }
 
-/* ---------- ההזמנות המונפשות: אולם משלהן, בנפרד מהברכות. מזמינים בהודעה ---------- */
-const HZ = [['ner', 'הנר מתעצבן', 'יום הולדת לילדים'], ['mak', 'מי אכל את העוגה?', 'יום הולדת לילדים'], ['bar', 'אבא הבטיח לדבר קצר', 'בר מצווה'], ['bri', 'החסידה סיימה משמרת', 'ברית'], ['shh', 'מסיבת הפתעה', 'יום הולדת למבוגרים']];
-let openHz = () => {};
-{ const d = $('hzd'), v = d.querySelector('video'), [a, x] = [d.querySelector('a'), d.querySelector('button')];
-  openHz = (k) => { const [id, n, o] = HZ.find(([x]) => x === k); d.querySelector('h3').textContent = n; d.querySelector('p').textContent = 'הזמנה ל' + o; a.href = wa(`היי, ראיתי באתר את ההזמנה המונפשת "${n}" ל${o}. אשמח לפרטים`); v.poster = `a/h/${id}.jpg`; v.src = `a/h/${id}.mp4`; d.showModal(); v.play().catch(() => {}); };
-  $('hzl').append(...HZ.map(([id, n, o]) => el('li', {}, el('button', { type: 'button', onclick: () => openHz(id) }, el('i', {}, Object.assign(new Image(), { src: `a/h/${id}.jpg`, alt: '', width: 540, height: 960, loading: 'lazy' })), el('b', { textContent: n }), el('span', { textContent: o }), el('span', { className: 'vh', textContent: ', לצפייה בסרטון' })))));
-  d.onclose = () => { v.pause(); v.removeAttribute('src'); v.load(); }; x.onclick = () => d.close(); d.onclick = (e) => { if (e.target === d) d.close(); }; }
+/* ---------- ההזמנות המונפשות: לחיצה פותחת אותן מאחורי הוילון, ומשם מזמינים כמו כל ברכה ---------- */
+$('hzl').append(...CATS.find((c) => c.inv).g.flatMap(([o, l]) => Object.entries(l).map(([id, n]) => el('li', {}, el('a', { href: '#k-' + id }, el('i', {}, Object.assign(new Image(), { src: `a/h/${id}.jpg`, alt: '', width: 540, height: 960, loading: 'lazy' })), el('b', { textContent: n }), el('span', { textContent: o }), el('span', { className: 'vh', textContent: ', לצפייה בסרטון' }))))));
+
+/* ככה זה עובד: שלוש תמונות חיות. השם נכתב לבד על הברכה */
+{ const box = document.querySelector('.how'), who = ['נועה', 'סבתא', 'איתי'], txt = $('hw'); let n = 0, k = 0, tm, t = ''; const p = new Player($('hs'), 'bday3', () => ({ who: t }), { full: true });
+  const beat = () => { const w = who[k % 3]; n++; t = n <= w.length ? w.slice(0, n) : n < 13 ? w : w.slice(0, Math.max(0, w.length - (n - 12))); txt.textContent = t; p.paint(); if (n > 13 + w.length) { n = 0; k++; } };
+  new IntersectionObserver(([e]) => { clearInterval(tm); box.classList.toggle('go', e.isIntersecting && !calm); if (!e.isIntersecting) return p.stop(); if (calm) { txt.textContent = t = who[0]; return ready.then(() => p.paint()); } ready.then(() => p.play()); tm = setInterval(beat, 260); }, { threshold: .2 }).observe(box); }
 
 /* מעבר בין המסכים */
 /* ביטול מהקישור שבמייל: #bitul= ואחריו הקוד. הביטול קורה רק אחרי לחיצה על הכפתור */
@@ -455,5 +470,5 @@ addEventListener('pageshow', (e) => { if (e.persisted && location.hash === '#don
 /* בשבת ובחג הדלת סגורה, והחנות לא נטענת מאחוריה. מי שבאמצע הזמנה מקבל הודעה רבע שעה לפני.
    מה שכבר נקנה פתוח תמיד: ברכה מהקישור, הזמנה ששולמה, מי שחזר מדף התשלום, ביטול והסרה מהרשימה */
 const free = () => /^#(gift=.|bitul|hasara)/.test(location.hash) || (location.hash === '#done' && (!S.last || !S.last.wait || S.last.back === 'ok'));
-door(() => ready.then(() => { addEventListener('hashchange', route); route(); document.body.dataset.ready = 1; }), () => { turn++; gp?.stop(); ed?.stop(); fp?.stop(); shop.sleep(); if (dlg.open) dlg.close(); if (over.open) over.close(); }, free);
+door(() => ready.then(() => { addEventListener('hashchange', route); route(); document.body.dataset.ready = 1; knisa(calm, shop); }), () => { turn++; gp?.stop(); ed?.stop(); fp?.stop(); shop.sleep(); if (dlg.open) dlg.close(); if (over.open) over.close(); }, free);
 

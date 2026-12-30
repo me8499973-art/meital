@@ -1,13 +1,24 @@
 /* המנוע של "לולאהבה": כל הברכות, והציור של המילים על הסרטון.
    אותו ציור משמש לתצוגה, לדף של החברות ולסרטון הסופי, ולכן מה שרואים הוא מה שמקבלים.
    המידות לפי פריים של 1080 על 1920, 24 תמונות בשנייה, 340 תמונות. */
+/* הזמנה עם סיפור: אורך משלה, ובסופה הכותרת והפרטים. at: מתי עולה כל שורה, בשניות. snd: יש בה מוזיקה */
+const was = (s, k, d) => String(s.f?.[k] ?? d).trim(), rows = (...a) => a.map((x) => x.trim()).filter(Boolean).join('\n');
+const inv = (len, at, title, when, time, place, o) => ({ inv: true, mark: 1.42, w: 1, solo: 'ההזמנה', price: 120, len, at, from: '', text: at[0] * 24, ink: [0, 1], fields: [[o.k, 'מה הכותרת?', title, 20], ['when', 'באיזה יום?', when, 26], ['time', 'באיזו שעה?', time, 8], ['place', 'איפה חוגגים?', place, 34], ['more', 'רוצים להוסיף שורה? (לא חובה)', '', 34]], ...o });
 const INK = '#4A3524', SOFT = '#5E4833', GOLD = '#A87B2C';
 export const FPS = 24, N = 340;
 const L = (t, y, s, f, o = {}) => ({ t, y, s, f, x: 540, w: 920, c: INK, lh: 1.22, b: 500, r: 0, max: 2, ...o });
 const box = (m) => ({ text: 138, ink: [805, 285, 245], msg: m, max: 60 });
 export const G = {
+  ner: inv(432, [12.2, 12.8], 'רוני בן 6!', 'יום שלישי, 12.1.2027', '17:00', 'רחוב השקד 4, חיפה', { k: 'tner', snd: 1, name: 'הזמנה, הנר מתעצבן', lines: (s) => [L(was(s, 'tner', 'רוני בן 6!'), 92, 168, 'handn', { max: 1, c: '#17527C', lh: 1.1 }), L(rows(was(s, 'when', 'יום שלישי, 12.1.2027') + (was(s, 'time', '17:00') && ', בשעה ' + was(s, 'time', '17:00')), was(s, 'place', 'רחוב השקד 4, חיפה'), was(s, 'more', '')), 296, 58, 'heebo', { lh: 1.36, max: 3, c: '#33241A' })] }),
+  mak: inv(434, [13.9, 14.4], 'מאיה בת 7!', 'יום ראשון, 17.1.2027', '16:30', 'רחוב הגפן 12, מודיעין', { k: 'tmak', snd: 1, name: 'הזמנה, מי אכל את העוגה?', lines: (s) => [L(was(s, 'tmak', 'מאיה בת 7!'), 50, 158, 'handn', { max: 1, c: '#6D2A66', lh: 1.1 }), L(rows(was(s, 'when', 'יום ראשון, 17.1.2027') + (was(s, 'time', '16:30') && ', בשעה ' + was(s, 'time', '16:30')), was(s, 'place', 'רחוב הגפן 12, מודיעין'), was(s, 'more', '')), 230, 54, 'heebo', { lh: 1.34, max: 3, c: '#43203F' })] }),
+  shh: inv(444, [12.2, 12.8], 'יעל בת 40', 'יום חמישי, 14.1.2027', '20:30', 'אצלנו בבית', { k: 'tshh', name: 'הזמנה, מסיבת הפתעה', lines: (s) => [L(was(s, 'tshh', 'יעל בת 40'), 80, 142, 'frank', { max: 1, c: '#33241A', lh: 1.1 }), L(rows('מסיבת הפתעה' + (was(s, 'place', 'אצלנו בבית') && ', ' + was(s, 'place', 'אצלנו בבית')), was(s, 'when', 'יום חמישי, 14.1.2027') + (was(s, 'time', '20:30') && ', להגיע עד ' + was(s, 'time', '20:30')), was(s, 'more', '')), 250, 58, 'heebo', { lh: 1.36, max: 3, c: '#33241A' })] }),
+  bar: inv(444, [14.2, 14.8], 'הבר מצווה של איתמר', 'יום שלישי, 8.6.2027', '19:00', 'אולמי הגן', { k: 'tbar', name: 'הזמנה, אבא הבטיח לדבר קצר', lines: (s) => [L(was(s, 'tbar', 'הבר מצווה של איתמר'), 108, 108, 'frank', { max: 1, c: '#FFFAF0', lh: 1.12 }), L(rows(was(s, 'when', 'יום שלישי, 8.6.2027'), (was(s, 'time', '19:00') && 'קבלת פנים בשעה ' + was(s, 'time', '19:00') + ', ') + was(s, 'place', 'אולמי הגן'), was(s, 'more', '')), 258, 54, 'heebo', { lh: 1.36, max: 3, c: '#FFFAF0' })] }),
+  bri: inv(449, [14.6, 15.2], 'נולד לנו בן!', 'יום רביעי, 3.3.2027', '13:00', 'אולמי הגן', { k: 'tbri', snd: 1, name: 'הזמנה, החסידה סיימה משמרת', lines: (s) => [L(was(s, 'tbri', 'נולד לנו בן!'), 366, 134, 'frank', { max: 1, c: '#FFFAF0', lh: 1.1 }), L(rows('הברית ' + was(s, 'when', 'יום רביעי, 3.3.2027').replace(/^יום /, 'ביום '), (was(s, 'time', '13:00') && 'בשעה ' + was(s, 'time', '13:00') + ', ') + was(s, 'place', 'אולמי הגן'), was(s, 'more', '')), 540, 54, 'heebo', { lh: 1.36, max: 3, c: '#FFFAF0' })] }),
   friends: { name: 'מכל החברות', who: 'בלון מכל חברה, בסרטון אחד', price: 50, text: 112, ink: [750, 350, 650], group: true, from: 'מכל החברות בעבודה',
     lines: (s) => [L('מזל טוב\n' + (s.who || 'מיכל'), 560, 84, 'hand', { x: 550, w: 310, lh: .95, max: 3 }), L(s.from || 'מכל החברות', 1740, 74, 'hand', { max: 1 })] },
+  friends2: { of: 'friends', name: 'מכל החברות, כדורים פורחים', who: 'כל חברה מגיעה בכדור פורח משלה', price: 50, text: 118, ink: [900, 180, 720], group: true, mid: 5, fields: [['mid', 'מה לכתוב על הכדור הגדול?', 'שיגדל בנחת', 14]], from: 'מכל החברות',
+    B: [[212, 522], [868, 502], [212, 1238], [868, 1222]].map(([x, y]) => ({ x, y, w: 318, s: 50, c: '#4A3420', fit: 1 })),
+    lines: (s) => [L('מזל טוב, ' + (s.who || 'מיכל'), 92, 138, 'hand', { max: 1, c: '#fff', r: 0 }), L(s.from || 'מכל החברות', 1764, 66, 'heebo', { max: 1, c: '#fff', b: 500 }), L((s.f?.mid ?? '').trim() || 'שיגדל בנחת', 905, 62, 'frank', { x: 540, w: 420, max: 1, c: '#7A5427', r: 0, flat: 1 })] },
   girl: { ...box('שתגדל באהבה, בבריאות\nובהרבה צחוק'), name: 'הקופסה הוורודה', who: 'קופסה נפתחת, ובלונים ורודים', price: 50, from: 'אוהבים, משפחת כהן',
     lines: (s) => [L(s.who ? 'מזל טוב, ' + s.who : 'מזל טוב', 150, 150, 'hand', { max: 1 }), L('להולדת הנסיכה', 335, 84, 'frank'), L(s.msg, 465, 46, 'heebo', { c: SOFT, b: 400 }), L(s.from, 1770, 46, 'heebo', { max: 1 })] },
   boy: { ...box('שיגדל באהבה, בבריאות\nובהרבה צחוק'), name: 'הקופסה הכחולה', who: 'קופסה נפתחת, ובלונים כחולים', price: 50, from: 'אוהבים, משפחת לוי',
@@ -93,6 +104,14 @@ export const G = {
     lines: (s) => [L('תודה למורה', 80, 150, 'hand', { c: '#173F55', max: 1 }), L(s.who, 254, 96, 'frank', { c: '#173F55', max: 1 }), L(s.msg, s.who ? 376 : 280, 58, 'heebo', { c: '#173F55', b: 500, lh: 1.2 }), L(s.from, s.who ? 536 : 440, 50, 'heebo', { c: '#173F55', max: 1 })] },
   ml2: { w: 1, of: 'melamed', name: 'תודה למלמד', who: 'א, ב, ג נוחתות על השולחן, והצנצנת מתמלאת בממתקים', price: 50, text: 206, voice: 7, ink: [980, 100], msg: 'אות אחרי אות,\nבסבלנות ובאהבה', max: 60, from: 'בתודה, כל התלמידים',
     lines: (s) => [L('תודה למלמד', 130, 156, 'hand', { max: 1 }), L(s.who, 316, 104, 'frank', { c: '#9A3524', max: 1 }), L(s.msg, s.who ? 456 : 350, 64, 'heebo', { c: INK, b: 500 }), L(s.from, s.who ? 640 : 540, 54, 'heebo', { max: 1 })] },
+  st1: { w: 1, name: 'הקפה מחכה לך', who: 'ספל קפה מחכה במרפסת, עד שמגיע הספל שהוא התגעגע אליו', price: 50, text: 214, voice: 10, ink: [960, 120], msg: 'בלעדייך הקפה פחות טעים', max: 60, from: 'באהבה, ממני',
+    lines: (s) => [L('סתם התגעגעתי', 60, 150, 'hand', { max: 1, c: '#7A4524' }), L(s.who, 232, 100, 'frank', { max: 1 }), L(s.msg, s.who ? 366 : 250, 54, 'heebo', { b: 500, max: 2 }), L(s.from, 1764, 58, 'heebo', { max: 1, c: '#fff' })] },
+  st2: { w: 1, name: 'הלב שרץ אליך', who: 'לב קטן במגפיים רץ עם פרח, עד הדלת שלך', price: 50, text: 196, voice: 9, ink: [960, 120], cap: ['רגע, אני בדרך', 110, '#fff', 104, 525], tag2: { x: 838, y: 792, w: 206, s: 62, r: 9, at: 128 }, msg: '', max: 60, from: 'באהבה, ממני',
+    lines: (s) => [L('הלב שלי אצלך', 48, 158, 'hand', { max: 1, c: '#fff' }), L(s.msg, 1610, 52, 'heebo', { max: 2, c: '#fff', lh: 1.1 }), L(s.from, 1764, 58, 'heebo', { max: 1, c: '#fff' })] },
+  st3: { w: 1, name: 'הגרב שחיפש זוג', who: 'גרב אחד מחפש את הזוג שלו בכל המגירה', price: 50, text: 238, voice: 10, ink: [860, 200], msg: 'בלעדייך אני סתם גרב', max: 60, from: 'באהבה, ממני',
+    lines: (s) => [L('אין עוד זוג כמונו', 130, 128, 'hand', { max: 1, c: '#8A5410', x: 565, w: 640 }), L(s.who, 292, 98, 'frank', { max: 1, x: 565, w: 640 }), L(s.msg, s.who ? 424 : 300, 54, 'heebo', { b: 500, max: 2, x: 565, w: 620 }), L(s.from, 1764, 58, 'heebo', { max: 1, c: '#fff' })] },
+  st4: { w: 1, name: 'המטרייה', who: 'עציץ קטן מחזיק מטרייה מעל חבר, ביום קשה', price: 50, text: 214, voice: 10, ink: [960, 120], cap: ['יום קשה?', 210, '#5B4A3A', 124], msg: 'גם עם מטרייה, אם צריך', max: 60, from: 'באהבה, ממני',
+    lines: (s) => [L('אני כאן איתך', 60, 152, 'hand', { max: 1, c: '#8A3B2A', w: 860 }), L(s.who, 238, 100, 'frank', { max: 1, w: 860 }), L(s.msg, s.who ? 372 : 256, 54, 'heebo', { b: 500, max: 2, w: 860 }), L(s.from, 1764, 58, 'heebo', { max: 1, c: '#fff' })] },
   girl2: { of: 'girl', name: 'העגלה הפורחת', who: 'עגלה סרוגה מלאה בפרחים, וציפור קטנה באה לבקר', price: 50, text: 104, voice: 3, ink: [985, 95], msg: 'שתגדל באהבה, בבריאות\nובהרבה צחוק', max: 60, from: 'אוהבים, משפחת כהן',
     lines: (s) => [L(s.who ? 'מזל טוב, ' + s.who : 'מזל טוב', 130, 146, 'hand', { max: 1 }), L('להולדת הנסיכה', 310, 84, 'frank', { max: 1 }), L(s.msg, 432, 58, 'heebo', { c: SOFT, b: 400 }), L(s.from, 1772, 54, 'heebo', { max: 1 })] },
   boy2: { of: 'boy', name: 'הספן הקטן', who: 'ארנב ספן שט על גלים מצמר, ומנופף לשלום', price: 50, text: 104, voice: 3, ink: [985, 95], msg: 'שיפליג רחוק,\nותמיד יחזור הביתה', max: 60, from: 'אוהבים, משפחת לוי',
@@ -130,7 +149,8 @@ export const PER = 4, MAXF = 300; // אין הגבלה לחברות. 300 זו ר
 /* שמונה חברות ראשונות נכנסות לסרטון הרגיל. על כל ארבע נוספות הסרטון מתארך בשלוש שניות וחצי, והבלונים ממשיכים לרחף */
 const CUT = 232, LOOP = 338, SEG = 84, MIX = 14;
 export const pages = (id, s) => (G[id].group ? Math.max(1, Math.ceil(Math.min(MAXF, (s.wishes || []).length) / PER)) : 1);
-export const frames = (id, s) => { const p = pages(id, s); return p < 3 ? N : LOOP + (p - 2) * SEG; };
+export const loud = (id) => SND || !!G[id].snd; // בהזמנה המונפשת יש מנגינה. בברכות שקט, חוץ מהקול של השולחים
+export const frames = (id, s) => { if (G[id].len) return G[id].len; const p = pages(id, s); return p < 3 ? N : LOOP + (p - 2) * SEG; };
 /* כל הבלונים מתחלקים שווה בין המסכים, כדי שחברה לא תישאר לבד במסך האחרון */
 const share = (w, P, i) => { const b = Math.floor(w.length / P), e = w.length % P, a = i * b + Math.min(i, e); return w.slice(a, a + b + (i < e ? 1 : 0)); };
 /* מתי הקול של השולחת מתחיל. בכל ברכה יש לו עשר שניות */
@@ -138,12 +158,12 @@ export const voiceAt = (id) => Math.min(G[id].voice ?? 2.4, 3.4);
 let T = { friends: [], update: [] };
 export const ready = Promise.all([
   fetch('a/tracks.json').then((r) => r.json()).then((j) => { T = j; }).catch(() => {}),
-  ...['400 40px Hand', '500 40px Frank', '400 40px Heebo', '700 40px Heebo'].map((f) => document.fonts.load(f, 'מזל א')),
+  ...['400 40px Hand', '500 40px Frank', '400 40px Heebo', '700 40px Heebo', '700 40px HandN'].map((f) => document.fonts.load(f, 'מזל א7')),
 ]);
 /* לוגו והקלטה של הלקוחה: נשארים במכשיר שלה */
 export const pic = { logo: null, photo: null, voice: null };
-const FAM = { hand: 'Hand', frank: 'Frank', heebo: 'Heebo' };
-const font = (l, s) => `${l.f === 'hand' ? 400 : l.b} ${s}px ${FAM[l.f]}`;
+const FAM = { hand: 'Hand', handn: 'HandN', frank: 'Frank', heebo: 'Heebo' };
+const font = (l, s) => `${l.f === 'hand' ? 400 : l.f === 'handn' ? 700 : l.b} ${s}px ${FAM[l.f]}`;
 /* שובר טקסט לשורות ומקטין אותו עד שהוא נכנס, בלי לחתוך מילים */
 function lay(ctx, l) {
   for (let s = l.s; s > 14; s -= 2) {
@@ -154,7 +174,7 @@ function lay(ctx, l) {
   return { s: 14, out: [String(l.t).replace(/\n/g, ' ')] };
 }
 function line(ctx, l, k, mid) {
-  if (!l.t || !String(l.t).trim()) return; const { s, out } = lay(ctx, l); ctx.save();
+  if (!l.t || !String(l.t).trim()) return; if (l.f === 'handn') l = { ...l, t: String(l.t).replace(/(\d)([!?])/g, '$1\u2009$2') }; const { s, out } = lay(ctx, l); ctx.save();
   ctx.font = font(l, s); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'rtl'; ctx.fillStyle = l.c;
   const low = l.y > 1700, h = s * l.lh, top = mid ? l.y - h * out.length / 2 : l.y + (out.length === 1 ? (l.s - s) * l.lh / 2 : 0);
   ctx.translate(l.x, top + h * out.length / 2); ctx.rotate(l.r * Math.PI / 180);
@@ -207,15 +227,17 @@ const three = (t) => { const a = String(t ?? '').split('\n').map((x) => x.trim()
 let off;
 /* מצייר את המילים על קנבס ברוחב W. f = מספר התמונה. full = הכל גלוי (לזמן הכתיבה) */
 export function draw(ctx, W, id, f, s, full) {
+  if (G[id].inv) return G[id].lines(s).forEach((o, i) => { const a = full ? 1 : ez((f - G[id].at[i] * FPS) / 20); if (a <= 0) return; ctx.setTransform(W / 1080, 0, 0, W / 1080, 0, 0); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 18); line(ctx, o, W / 1080); ctx.globalAlpha = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); });
   const g = G[id], k = W / 1080, H = W * 16 / 9, ph = g.photo && pic.photo ? g.photo : null; let l = g.lines({ ...s, msg: three(s.msg ?? g.msg), from: s.from ?? g.from }).map((o) => (o.y > 1784 && !o.keep ? { ...o, y: 1784 } : o));
   if (ph?.k) { const y0 = l[0].y; l = l.map((o) => (o.y > 1400 ? o : { ...o, y: ph.t + (o.y - y0) * ph.k, s: Math.round(o.s * ph.k) })); }
   const at = (c, i) => { c.setTransform(k, 0, 0, k, 0, 0); const n = g.group && !full && pages(id, s) > 2 && f >= LOOP ? (f - LOOP) % SEG : -1, q = n < 0 ? Math.min(f, 339) : LOOP - SEG + n;
-    if (g.group && i >= 0 && T.friends[q]) { const p = T.friends[q][i], o = T.friends[LOOP - 1][i], z = n < 0 ? 1 : cl(n / MIX); if (p) c.translate(o[0] + (p[0] - o[0]) * z, o[1] + (p[1] - o[1]) * z); }
+    const G2 = g.group && T[id]; if (G2 && i >= 0 && G2[q]) { const p = G2[q][i], o = G2[LOOP - 1][i], z = n < 0 ? 1 : cl(n / MIX), m = (j) => o[j] + (p[j] - o[j]) * z; if (p) { c.translate(m(0), m(1)); if (p.length > 2) { const b = i === g.mid ? l[2] : (g.B || B)[i - 1]; c.translate(b.x, b.y); c.rotate(m(3)); c.scale(m(2), m(2)); c.translate(-b.x, -b.y); } } }
     if (id === 'update' && i > 0 && T.update[q]) { const u = T.update[q], z = cl((l[i].y + 40 - 670) / 555); c.translate(u[0] + (u[2] - u[0]) * z, u[1] + (u[3] - u[1]) * z); } };
   if (g.tag) { ctx.setTransform(k, 0, 0, k, 0, 0); label(ctx, g.tag, s, g, k); }
-  const mark = (st, x, y, w, z, t, c) => { const a = full ? 1 : ez((f - st) / 20); if (a <= 0 || !t) return; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = a; line(ctx, { t, x, y, w, s: z, f: 'heebo', c, lh: 1.05, b: 700, r: 0, max: 1, flat: 1 }, k, true); ctx.globalAlpha = 1; };
+  const mark = (st, x, y, w, z, t, c, r = 0) => { const a = full ? 1 : ez((f - st) / 20); if (a <= 0 || !t) return; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = a; line(ctx, { t, x, y, w, s: z, f: 'heebo', c, lh: 1.05, b: 700, r, max: 1, flat: 1 }, k, true); ctx.globalAlpha = 1; };
   if (g.names) (s.f?.kids ?? g.fields[0][2]).split(/[,،\n]/).map((n) => n.trim()).filter(Boolean).slice(0, g.names.length).forEach((n, i) => mark(40 + i * 14, ...g.names[i], 112, 46, n, '#3A2210'));
-  if (g.tag2) mark(238, g.tag2.x, g.tag2.y, g.tag2.w, 44, s.who, '#4A4028');
+  if (g.tag2) { const t = g.tag2; mark(t.at ?? 238, t.x, t.y, t.w, t.s ?? 44, s.who, '#4A4028', t.r); }
+  if (g.cap && !full) { const [t, y, c, z, x = 540] = g.cap, a = ez((f - 6) / 22) * cl((102 - f) / 12); if (a > 0) { ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = a; line(ctx, L(t, y, z, 'hand', { max: 1, c, x, w: 860 }), k); ctx.globalAlpha = 1; } }
   if (g.shirt) mark(168, g.shirt.x, g.shirt.y, g.shirt.w, 62, s.who, '#EFE6D2');
   const late = ph?.k ? 30 : 0, p = full ? 1 : io((f - g.text - late) / (late ? 32 : 40)); // עם תמונה המילים מחכות שהיא תגיע למקום
   if (p > 0) {
@@ -228,9 +250,10 @@ export function draw(ctx, W, id, f, s, full) {
   const pop = (st, i, fn, born) => { const a = full ? (born ? ez((performance.now() - born) / 700) : 1) : ez((f - st) / 26); if (a <= 0) return; at(ctx, i); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 26); fn(); ctx.globalAlpha = 1; };
   if (g.group) {
     const w = (s.wishes || []).slice(0, MAXF), P = pages(id, s), two = P > 1, page = Math.min(P - 1, full ? s.page || 0 : f < CUT ? 0 : f < LOOP || P < 3 ? 1 : 2 + Math.floor((f - LOOP) / SEG)), from = page < 2 ? CUT : LOOP + (page - 2) * SEG, till = page ? (page < 2 ? LOOP : from + SEG) : CUT, now = share(w, P, page);
-    B.forEach((b, i) => { const it = now[i]; if (!it) return; const st = page ? from + 4 + i * 7 : g.text + 26 + i * (two ? 9 : 18);
+    (g.B || B).forEach((b, i) => { const it = now[i]; if (!it) return; const st = page ? from + 4 + i * 7 : g.text + 26 + i * (two ? 9 : 18);
       const fade = page < P - 1 && !full ? cl((till - f) / 10) : 1; if (fade <= 0) return;
-      pop(st, i + 1, () => { ctx.globalAlpha *= fade; line(ctx, { t: it.t + '\n' + it.n, x: b.x, y: b.y, w: b.w, s: b.s, f: 'heebo', c: b.c, lh: 1.12, b: 700, r: 0, max: 3 }, k, true); }, it.at); });
+      pop(st, i + 1, () => { ctx.globalAlpha *= fade; if (b.fit) { line(ctx, { t: it.t, x: b.x, y: b.y - 25, w: b.w, s: 50, f: 'heebo', c: b.c, lh: 1.05, b: 600, r: 0, max: 1, flat: 1 }, k, true); line(ctx, { t: it.n, x: b.x, y: b.y + 32, w: b.w, s: 46, f: 'heebo', c: '#9A5B1E', lh: 1.05, b: 700, r: 0, max: 1, flat: 1 }, k, true); } else line(ctx, { t: it.t + '\n' + it.n, x: b.x, y: b.y, w: b.w, s: b.s, f: 'heebo', c: b.c, lh: 1.12, b: 700, r: 0, max: 3 }, k, true); }, it.at); });
+    if (g.mid) pop(g.text - 46, g.mid, () => line(ctx, l[2], k, true));
     pop(g.text + (two ? 70 : 112), -1, () => line(ctx, l[1], k));
   } else l.slice(1).forEach((x, i) => pop(g.text + late + (late ? [24, 38, 58, 74] : [28, 42, 58, 74])[i], i + 1, () => line(ctx, x, k)));
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -249,9 +272,9 @@ export class Player {
     [this.im, this.v, this.c] = el.children; this.c.width = o.w || 540; this.c.height = this.c.width * 16 / 9; this.x = this.c.getContext('2d'); this.v.addEventListener('playing', () => el.classList.add('run')); this.set(id);
   }
   set(id) { if (this.id === id) return this.paint(1); const was = live.has(this); this.stop(); this.id = id; this.im.src = `a/${id}.jpg`; this.v.src = `a/${id}${this.o.w && this.o.w < 400 ? '-s' : ''}.mp4`; this.paint(1); if (was) this.play(); }
-  paint() { const more = this.intro ? pages(this.id, this.get(this.id)) - 2 : 0, left = more > (this.lap || 0); if (left && this.v.currentTime * FPS > LOOP - 4) { this.lap = (this.lap || 0) + 1; this.v.currentTime = (LOOP - SEG) / FPS; } const f0 = Math.floor(this.v.currentTime * FPS), f = !this.el.classList.contains('run') ? 339 : this.lap && this.intro ? LOOP + (this.lap - 1) * SEG + Math.min(SEG - 1, Math.max(0, f0 - LOOP + SEG)) : f0; if (this.o.full && this.v.currentTime < 6.2 && !this.v.seeking && this.v.readyState > 1 && !this.intro) this.v.currentTime = 6.3; if (this.intro && pic.voice && !this.say && this.v.currentTime >= voiceAt(this.id)) { this.say = new Audio(pic.voice.url); this.say.onended = () => (this.v.volume = 1); this.v.volume = .26; this.say.play().catch(() => {}); } if (this.intro && !left && this.v.currentTime > 13.8) { this.intro = false; this.v.muted = true; this.o.end?.(); } this.x.clearRect(0, 0, this.c.width, this.c.height); draw(this.x, this.c.width, this.id, f, this.get(this.id), this.o.full && !this.intro); if (this.o.mark && seal.complete) mark(this.x, this.c.width, G[this.id].mark ?? 1.06); }
-  play() { if (this.o.skip && this.v.currentTime < 1) this.v.currentTime = this.o.skip; live.add(this); if (!on) { on = true; requestAnimationFrame(loop); } this.v.play().catch(() => {}); }
-  whole() { this.hush(); this.lap = 0; this.intro = true; this.v.currentTime = 0; this.v.muted = !SND; this.play(); }
+  paint() { const more = this.intro ? pages(this.id, this.get(this.id)) - 2 : 0, left = more > (this.lap || 0); if (left && this.v.currentTime * FPS > LOOP - 4) { this.lap = (this.lap || 0) + 1; this.v.currentTime = (LOOP - SEG) / FPS; } const f0 = Math.floor(this.v.currentTime * FPS), f = !this.el.classList.contains('run') ? (G[this.id].len ?? N) - 1 : this.lap && this.intro ? LOOP + (this.lap - 1) * SEG + Math.min(SEG - 1, Math.max(0, f0 - LOOP + SEG)) : f0; const hold = G[this.id].at?.[0] ?? 6.3; if (this.o.full && this.v.currentTime < hold - .1 && !this.v.seeking && this.v.readyState > 1 && !this.intro) this.v.currentTime = hold; if (this.intro && pic.voice && !G[this.id].inv && !this.say && this.v.currentTime >= voiceAt(this.id)) { this.say = new Audio(pic.voice.url); this.say.onended = () => (this.v.volume = 1); this.v.volume = .26; this.say.play().catch(() => {}); } if (this.intro && !left && this.v.currentTime > (G[this.id].len ?? 340) / FPS - .37) { this.intro = false; this.v.muted = true; this.o.end?.(); } this.x.clearRect(0, 0, this.c.width, this.c.height); draw(this.x, this.c.width, this.id, f, this.get(this.id), this.o.full && !this.intro); if (this.o.mark && seal.complete) mark(this.x, this.c.width, G[this.id].mark ?? 1.06); }
+  play() { if (this.o.skip && this.v.currentTime < 1) this.v.currentTime = this.o.skip; live.add(this); if (!on) { on = true; requestAnimationFrame(loop); } this.v.play().catch(() => { if (!this.v.muted && this.intro) { this.v.muted = true; this.v.play().catch(() => {}); } }); }
+  whole() { this.hush(); this.lap = 0; this.intro = true; this.v.currentTime = 0; this.v.muted = !loud(this.id); this.play(); }
   hush() { this.say?.pause(); this.say = null; this.v.volume = 1; }
   stop() { live.delete(this); this.hush(); this.lap = 0; this.intro = false; this.v.muted = true; this.v.pause(); this.el.classList.remove('run'); }
 }
@@ -268,13 +291,13 @@ export function stamp(x, W, last, n) {
 }
 /* הפסקול: המוזיקה, הקול של השולחת, ומכת החותמת. המוזיקה נחלשת כשמדברים */
 async function sound(id, blob, all) {
-  if (!SND && !pic.voice) return null;
+  const film = loud(id), say = pic.voice && !G[id].inv; if (!film && !say) return null;
   const rate = 48000, D = (all - 1 + END) / FPS, o = new OfflineAudioContext(2, Math.ceil(D * rate), rate), dec = async (b) => o.decodeAudioData(await b.arrayBuffer()), play = (buf, t, to) => { const s = o.createBufferSource(); s.buffer = buf; s.connect(to); s.start(t); return s; };
-  const mus = o.createGain(); mus.connect(o.destination); const tune = SND ? await dec(blob) : o.createBuffer(2, 1, rate);
+  const mus = o.createGain(); mus.connect(o.destination); const tune = film ? await dec(blob) : o.createBuffer(2, 1, rate);
   /* סרטון ארוך: המנגינה חוזרת בנקודה שבה היא דומה לעצמה, ונחלשת בסוף */
-  if (all <= N || !SND) play(tune, 0, mus); else { const A = .7, Z = 11.4, X = .16, end = (all - 1) / FPS, out = o.createGain(); out.connect(mus); out.gain.setValueAtTime(1, end - 1.4); out.gain.linearRampToValueAtTime(0, end);
+  if (all <= N || !SND || G[id].inv) play(tune, 0, mus); else { const A = .7, Z = 11.4, X = .16, end = (all - 1) / FPS, out = o.createGain(); out.connect(mus); out.gain.setValueAtTime(1, end - 1.4); out.gain.linearRampToValueAtTime(0, end);
     for (let t = 0, a = 0; t < end; ) { const q = o.createBufferSource(), v = o.createGain(), len = Z - a; q.buffer = tune; v.gain.setValueAtTime(a ? 0 : 1, t); if (a) v.gain.linearRampToValueAtTime(1, t + X); v.gain.setValueAtTime(1, t + len); v.gain.linearRampToValueAtTime(0, t + len + X); q.connect(v).connect(out); q.start(t, a, len + X); t += len; a = A; } }
-  if (pic.voice) { const b = await dec(pic.voice.blob), t = voiceAt(id), len = Math.min(b.duration, 13.6 - t); let top = .01; for (const v of b.getChannelData(0)) { const m = Math.abs(v); if (m > top) top = m; }
+  if (say) { const b = await dec(pic.voice.blob), t = voiceAt(id), len = Math.min(b.duration, 13.6 - t); let top = .01; for (const v of b.getChannelData(0)) { const m = Math.abs(v); if (m > top) top = m; }
     const lo = o.createBiquadFilter(); lo.type = 'highpass'; lo.frequency.value = 90; const co = o.createDynamicsCompressor(); co.threshold.value = -20; co.ratio.value = 3; const vo = o.createGain(); vo.gain.setValueAtTime(0, t); vo.gain.linearRampToValueAtTime(.8 / top, t + .06); vo.gain.setValueAtTime(.8 / top, t + len - .12); vo.gain.linearRampToValueAtTime(0, t + len); play(b, t, lo); lo.connect(co).connect(vo).connect(o.destination);
     mus.gain.setValueAtTime(1, Math.max(0, t - .5)); mus.gain.linearRampToValueAtTime(.26, t); mus.gain.setValueAtTime(.26, t + len); mus.gain.linearRampToValueAtTime(1, t + len + .5); }
   if (!SND) return o.startRendering();
@@ -288,12 +311,12 @@ export async function make(id, s, tick) {
   const M = await import('./a/mediabunny.min.mjs'), blob = await fetch(`a/${id}.mp4`).then((r) => r.blob()); await wax.decode().catch(() => {});
   const input = new M.Input({ formats: M.ALL_FORMATS, source: new M.BlobSource(blob) }), output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
   const c = document.createElement('canvas'); c.width = 720; c.height = 1280; const x = c.getContext('2d', { alpha: false }), track = await input.getPrimaryVideoTrack(), codec = (await M.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: 48000, bitrate: 128e3 })) ? 'aac' : 'opus';
-  const all = frames(id, s), long = all > N, vs = new M.CanvasSource(c, { codec: 'avc', bitrate: long ? 28e5 : 4e6 }), as = new M.AudioBufferSource({ codec, bitrate: 128e3 }); output.addVideoTrack(vs, { frameRate: FPS }); const buf = await sound(id, blob, all); if (buf) output.addAudioTrack(as); await output.start(); let i = 0;
+  const all = frames(id, s), long = all > N && !G[id].inv, vs = new M.CanvasSource(c, { codec: 'avc', bitrate: long ? 28e5 : G[id].inv ? 3e6 : 4e6 }), as = new M.AudioBufferSource({ codec, bitrate: 128e3 }); output.addVideoTrack(vs, { frameRate: FPS }); const buf = await sound(id, blob, all); if (buf) output.addAudioTrack(as); await output.start(); let i = 0;
   await Promise.all([buf && as.add(buf).then(() => as.close()), (async () => {
     const sink = new M.VideoSampleSink(track), raw = document.createElement('canvas'); raw.width = 720; raw.height = 1280;
     const put = async (v, n) => { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; v.draw(x, 0, 0, 720, 1280); v.close(); if (n < 0) { if (i === LOOP - 1) raw.getContext('2d').drawImage(c, 0, 0); } else if (n < MIX) { x.globalAlpha = 1 - n / MIX; x.drawImage(raw, 0, 0); x.globalAlpha = 1; } draw(x, 720, id, i, s); await vs.add(i / FPS, 1 / FPS); i++; tick?.(i / (all + END)); };
     for await (const v of sink.samples()) { if (long && i >= LOOP) { v.close(); break; } await put(v, -1); }
-    while (i < all) { let n = 0; for await (const v of sink.samples((LOOP - SEG) / FPS - .01, LOOP / FPS - .01)) { if (n >= SEG || i >= all) { v.close(); break; } await put(v, n++); } if (!n) break; }
+    while (long && i < all) { let n = 0; for await (const v of sink.samples((LOOP - SEG) / FPS - .01, LOOP / FPS - .01)) { if (n >= SEG || i >= all) { v.close(); break; } await put(v, n++); } if (!n) break; }
     const last = document.createElement('canvas'); last.width = 720; last.height = 1280; last.getContext('2d').drawImage(c, 0, 0);
     for (let n = 0; n < END; n++) { stamp(x, 720, last, n); await vs.add((i + n) / FPS, 1 / FPS); tick?.((i + n) / (all + END)); } vs.close(); })()]);
   await output.finalize(); return new Blob([output.target.buffer], { type: 'video/mp4' });
