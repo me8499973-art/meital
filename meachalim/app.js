@@ -392,6 +392,20 @@ function gift(key) {
 /* הברכה שנפתחת מהקישור במייל: #gift= ואחריו הקוד של ההזמנה.
    היא מתנגנת ישר בדף, עם המילים והקול, בכל טלפון. סרטון לשמירה נוצר רק אם מבקשים */
 let gp, held, turn = 0;
+/* הצדדים שמסביב לסרטון: הסרטון עצמו, במראה ומטושטש, זז יחד איתו. בסוף כל המסך נצבע בצבע של כרטיס הסיום */
+function sides(pack, scr, g) {
+  const c = el('canvas', { className: 'far', ariaHidden: 'true' }), x = c.getContext('2d'), K = 16, M = 110; let n = 0;
+  const o = { c, go: false,
+    draw(src, cream = 0) {
+      const pw = pack.clientWidth, ph = pack.clientHeight, w = scr.offsetWidth / K, h = scr.offsetHeight / K; if (!w || !h) return;
+      const W = Math.round((pw + 2 * M) / K), H = Math.round((ph + 2 * M) / K); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+      const l = (W - w) / 2, t = (H - h) / 2, a = Math.ceil(l / w), b = Math.max(0, Math.ceil(t / h));
+      for (let i = -a; i <= a; i++) for (let j = -b; j <= b; j++) { x.setTransform(i % 2 ? -1 : 1, 0, 0, j % 2 ? -1 : 1, l + (i + (i % 2 ? 1 : 0)) * w, t + (j + (j % 2 ? 1 : 0)) * h); x.drawImage(src, 0, 0, w + .5, h + .5); }
+      x.setTransform(1, 0, 0, 1, 0, 0); if (cream) { x.globalAlpha = cream * cream * (3 - 2 * cream); x.fillStyle = '#FBF7EF'; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
+    },
+    run() { if (o.go) return; o.go = true; const f = () => { if (!o.go || g !== gp || !c.isConnected) { o.go = false; return; } if (n++ % 2 === 0) o.draw(g.v.readyState > 1 ? g.v : g.im); requestAnimationFrame(f); }; f(); } };
+  return o;
+}
 async function present(key) {
   const me = turn, box = $('gb'), t = el('h2', { ariaLevel: '1', textContent: 'הברכה בדרך אליכם' }), p = el('p', { textContent: 'עוד רגע היא כאן' }), z = veil(), { env, pack } = z, end = el('div', { className: 'go after', inert: true });
   env.disabled = true; box.className = box.classList.contains('flat') ? 'gb flat' : 'gb'; box.replaceChildren(pack, el('div', { className: 'hi', role: 'status' }, t, p), end); z.say([['הברכה', 40], ['בדרך אליכם', 40]]); z.fit();
@@ -407,11 +421,11 @@ async function present(key) {
   const s = { who: String(r.who ?? ''), from: String(r.from ?? ''), msg: String(r.msg ?? ''), f: r.f ?? {}, wishes: r.wishes ?? [] }, scr = el('div'), W = 720, vo = got.voice && new Audio(got.voice.url), at = G[r.id].voice ?? 2.4; let on = false;
   const shut = () => { if (me === turn) z.shut(() => { end.inert = false; }); };
   /* בסוף הסרטון נחתמת החותמת, כמו בסרטון שנשמר, ואז הוילון נסגר */
-  const seal = () => { const g = gp, l = el('canvas', { width: W, height: W * 16 / 9 }), q = l.getContext('2d'), t0 = performance.now(); q.drawImage(g.v, 0, 0, l.width, l.height); q.drawImage(g.c, 0, 0); g.stop(); const step = () => { if (g !== gp || g.intro) return; const n = calm ? 59 : Math.min(59, Math.floor((performance.now() - t0) / 1000 * 24)); stamp(g.x, W, l, n); if (n < 59) requestAnimationFrame(step); else setTimeout(shut, calm ? 0 : 500); }; requestAnimationFrame(step); };
-  const g = gp = new Player(scr, r.id, () => s, { w: W, end: seal }); g.v.preload = 'auto'; pack.prepend(el('i', { className: 'far', style: `background-image:url(a/${film(r.id, s)}.jpg)` }), scr);
+  const seal = () => { const g = gp; far.go = false; const l = el('canvas', { width: W, height: W * 16 / 9 }), q = l.getContext('2d'), t0 = performance.now(); q.drawImage(g.v, 0, 0, l.width, l.height); q.drawImage(g.c, 0, 0); g.stop(); const step = () => { if (g !== gp || g.intro) return; const n = calm ? 59 : Math.min(59, Math.floor((performance.now() - t0) / 1000 * 24)); stamp(g.x, W, l, n); far.draw(l, Math.min(1, n / 14)); if (n < 59) requestAnimationFrame(step); else setTimeout(shut, calm ? 0 : 500); }; requestAnimationFrame(step); };
+  const g = gp = new Player(scr, r.id, () => s, { w: W, end: seal }); g.v.preload = 'auto'; const far = sides(pack, scr, g); pack.prepend(far.c, scr);
   /* הקול מתנגן מנגן שנפתח כבר בלחיצה, אחרת טלפונים חוסמים אותו */
   let said; if (vo) { vo.onended = () => (g.v.volume = 1); g.v.addEventListener('timeupdate', () => { if (g.intro && !said && g.v.currentTime >= at) { said = true; g.v.volume = .26; vo.play().catch(() => {}); } }); }
-  const start = () => { on = true; vo?.pause(); g.whole(); if (vo) { said = false; vo.currentTime = 0; g.say = vo; } };
+  const start = () => { on = true; far.run(); vo?.pause(); g.whole(); if (vo) { said = false; vo.currentTime = 0; g.say = vo; } };
   const own = mine2(), url = location.origin + location.pathname + '#gift=' + key, again = el('button', { type: 'button', className: 'btn two', textContent: 'לראות שוב', onclick: () => { end.inert = true; z.open(start); } });
   const share = el('button', { type: 'button', className: 'btn two', textContent: 'לשלוח את הקישור', onclick: () => { const m = headOf(r.id, s.who); navigator.share ? navigator.share({ text: m, url }).catch(() => {}) : window.open('https://wa.me/?text=' + encodeURIComponent(m + '\n' + url), '_blank', 'noopener'); } });
   const keep = el('button', { type: 'button', className: 'btn two', textContent: 'להכין סרטון לשמירה', onclick: async () => {
@@ -421,7 +435,7 @@ async function present(key) {
       end.replaceChildren(...[el('a', { className: 'btn', href: u, download: G[r.id].inv ? 'הזמנה.mp4' : 'ברכה.mp4', textContent: 'לשמור את הסרטון' }), navigator.canShare?.({ files: [f] }) ? el('button', { type: 'button', className: 'btn two', textContent: 'לשלוח את הסרטון', onclick: () => navigator.share({ files: [f] }).catch(() => {}) }) : null, share, own].filter(Boolean));
     } catch (x) { console.error(x); if (me === turn) end.replaceChildren(el('p', { className: 'err', role: 'alert', textContent: 'הדפדפן הזה לא יודע לשמור את הסרטון. פתחו את הקישור בכרום במחשב, או כתבו לנו ונשלח לכם אותו.' }), again, share, own); } finally { busy = false; } } });
   t.textContent = headOf(r.id, s.who); p.textContent = TAP; z.say(sewn(r.id, s.who, s.from)); env.disabled = false; end.replaceChildren(...(key.includes('.') ? [again, el('p', { textContent: 'זו צפייה לפני שליחה, ורק את רואה אותה. חוזרים למסך הניהול כדי לאשר או לתקן' })] : [own, keep, share, again, el('p', { textContent: 'הקישור פתוח 7 ימים, כדאי לשמור את הסרטון' })]));
-  env.onclick = () => { if (/open|fin/.test(box.className)) return; g.v.muted = !loud(r.id); for (const m of [g.v, vo]) m?.play().then(() => { if (!on) { m.pause(); m.currentTime = 0; } }).catch(() => {}); z.open(() => { if (g === gp) start(); }); };
+  env.onclick = () => { if (/open|fin/.test(box.className)) return; g.v.muted = !loud(r.id); for (const m of [g.v, vo]) m?.play().then(() => { if (!on) { m.pause(); m.currentTime = 0; } }).catch(() => {}); far.run(); z.open(() => { if (g === gp) start(); }); };
 }
 
 /* ---------- ההזמנות המונפשות: לחיצה פותחת אותן מאחורי הוילון, ומשם מזמינים כמו כל ברכה ---------- */
