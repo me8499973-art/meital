@@ -14,9 +14,17 @@ export const CATS = [
   { key: 'ihulim', n: 'איחולים', g: [['שבת שלום', { sh1: 'השכונה מדליקה אור', sh2: 'כתוב בקמח', sh3: 'זר ליד הדלת', sh4: 'השולחן ערוך' }, 'שבת שלום'], ['בית חדש', { by1: 'בית בתוך ארגז', by2: 'הדלת' }], ['תודה', { mora: 'הלוח, למורה', mo2: 'הילקוט, למורה', ganenet: 'כפות הידיים, לגננת', gn2: 'התהלוכה, לגננת', melamed: 'האות א, למלמד', ml2: 'אותיות וממתקים, למלמד' }], ['החלמה מהירה', { heal2: 'קופסת עזרה ראשונה', heal: 'הזר שנפתח' }], ['שנה טובה', { card3: 'תיבת הדואר', card: 'היונים', card2: 'הכרטיס שנפתח' }], ['הרמת כוסית', { toast: 'הבקבוק', toast2: 'לחיים' }], ['חופשה נעימה', { hf1: 'כביש החוף', hf2: 'המזוודה' }], ['גיוס', { gy2: 'הכביסה של הבית', gy: 'התיק הארוז' }]] },
   { key: 'stam', n: 'סתם בא לי', g: [['סתם בא לי', { st1: 'הקפה מחכה לך', st2: 'הלב שרץ אליך', st3: 'הגרב שחיפש זוג', st4: 'המטרייה' }, 'סיפור קטן, בלי שום סיבה']] },
   /* שני עמודים שאין להם חפץ על הדלפק: ההזמנות, וכל הנושאים יחד */
-  { key: 'hazmana', n: 'הזמנות', inv: true, g: [['יום הולדת לילדים', { ner: 'הנר מתעצבן', mak: 'מי אכל את העוגה?' }], ['יום הולדת למבוגרים', { shh: 'מסיבת הפתעה' }], ['בר מצווה', { bar: 'אבא הבטיח לדבר קצר' }], ['ברית', { bri: 'החסידה סיימה משמרת' }]] },
+  { key: 'hazmana', n: 'הזמנות', inv: true, g: [
+    ['הזמנות מונפשות', { zh1: 'גן הוורדים', zh2: 'חתונה מול הים', zer: 'הטבעת והפריחה', zbt: 'הכתר והפיות', zbm: 'הפנסים והזית', zbr: 'הקישוטים הסרוגים', zy1: 'הבלונים', zy2: 'ערב של אורות' }, 'הזמנות מונפשות', 'השם, התאריך והמקום במרכז, והקישוט זז מסביב'],
+    ['הזמנות עם סיפור', { ner: 'הנר מתעצבן', mak: 'מי אכל את העוגה?', shh: 'מסיבת הפתעה', bar: 'אבא הבטיח לדבר קצר', bri: 'החסידה סיימה משמרת' }, 'הזמנות עם סיפור', 'סרט קצר ומצחיק, ובסופו השם, התאריך והמקום']] },
   { key: 'hakol', n: 'הכול', hub: true, g: [] }];
 export const HUB = 6; const TABS = [6, 0, 1, 2, 3, 4, 5];
+/* לאיזו שמחה כל הזמנה */
+export const SIMHA = { zh1: 'חתונה', zh2: 'חתונה', zer: 'אירוסין', zbt: 'בת מצווה', zbm: 'בר מצווה', zbr: 'ברית', zy1: 'יום הולדת לילדים', zy2: 'יום הולדת למבוגרים', ner: 'יום הולדת לילדים', mak: 'יום הולדת לילדים', shh: 'יום הולדת למבוגרים', bar: 'בר מצווה', bri: 'ברית' };
+/* המחיר של קבוצת הזמנות, מתוך המחירון שב-greet.js */
+export const priceOf = (l) => G[Object.keys(l)[0]].price + '\u00a0₪, תשלום חד-פעמי';
+/* הכפתור שבו הלקוח מעצב לבד, ומתחתיו מה אפשר לשנות */
+export const ITZ = 'צבעים, גופן ונצנצים', itzBtn = (b, name) => { b.append(Object.assign(document.createElement('span'), { textContent: 'לעצב לבד' }), ' ', Object.assign(document.createElement('small'), { textContent: ITZ })); b.setAttribute('aria-label', `לעצב לבד ${ITZ}: ${name}`); return b; };
 const all = (c) => c.g.flatMap(([, l]) => Object.keys(l));
 export const inCat = (id) => CATS.findIndex((c) => c.g.some(([, l]) => id in l)), nameOf = (id) => CATS[inCat(id)]?.g.find(([, l]) => id in l)[1][id];
 /* ציור מתמונה: מזמינים אותו בהודעה, כי צריך לשלוח תמונה. כאן הוא רק מוצג */
@@ -30,7 +38,7 @@ const LINE = ['עדיין שולחים מזל טוב בהודעה?', 'ככה מ�
 const FROM = {};
 
 const $ = (i) => document.getElementById(i), W = document.documentElement;
-export function makeShop({ calm, who, setWho, buy, photo, nav, fix, record, gir }) {
+export function makeShop({ calm, who, setWho, buy, photo, nav, fix, record, design, gir }) {
   const inv = (id) => !!G[id]?.inv;
   const V = $('shop'), C = V.classList; let cat = 0, now = null, T = [], cur = null, small = false, wide = 0, tall = 0, saying = LINE, home = {}, near = {}, shelf = {}, sc = null, main, up = false, awake = true, on = null, want = null, olam = null, kept = false;
   const playing = () => C.contains('play'), choosing = () => C.contains('kat'), get = (id) => ({ who: G[id].solo || G[id].self ? '' : who() || like(id), wishes: EX, f: gir.f(id) });
@@ -124,16 +132,16 @@ export function makeShop({ calm, who, setWho, buy, photo, nav, fix, record, gir 
     if (best >= (small ? 112 : 104)) l.style.setProperty('--cw', Math.floor(best) + 'px'); else { l.style.removeProperty('--cw'); return; } }
   }
   function fill(t = 0) {
-    const c = CATS[cat]; let seen = 0; onTopic = t; $('kat').style.setProperty('--pina', `url(a/pina-${c.hub ? 'hakol' : c.key}.webp)`); pics.dataset.c = cat; $('kt').textContent = c.hub ? 'כל הברכות לפי נושא' : c.inv ? 'הזמנות מונפשות' : c.n;
+    const c = CATS[cat]; let seen = 0; onTopic = t; $('kat').style.setProperty('--pina', `url(a/pina-${c.hub ? 'hakol' : c.key}.webp)`); pics.dataset.c = cat; $('kt').textContent = c.hub ? 'כל הברכות לפי נושא' : c.n;
     [...$('kg').children].forEach((b) => b.setAttribute('aria-pressed', +b.dataset.k === cat));
     if (c.hub) {
       $('kc').textContent = 'בוחרים נושא, ורואים את כל הברכות שלו'; $('ks').hidden = true; pics.classList.add('hub'); midot();
-      $('kl').replaceChildren(...[0, 1, 2, 3, 5].map((k) => make('section', { className: 'sub' }, make('h3', { textContent: CATS[k].inv ? 'הזמנות מונפשות' : CATS[k].n }), make('ul', {}, ...CATS[k].g.map(([t, l], i) => { const ids = Object.keys(l); return make('li', {}, make('button', { type: 'button', onclick: () => choosing() && tab(k, i) }, picture(face(CATS[k], ids[0]), seen++ < 9), make('b', { textContent: t }), make('span', { textContent: CATS[k].inv ? sum(ids.length, 'הזמנה אחת', 'הזמנות') : sum(ids.length, 'ברכה אחת', 'ברכות') }))); })))));
+      $('kl').replaceChildren(...[0, 1, 2, 3, 5].map((k) => make('section', { className: 'sub' }, make('h3', { textContent: CATS[k].n }), make('ul', {}, ...CATS[k].g.map(([t, l], i) => { const ids = Object.keys(l); return make('li', {}, make('button', { type: 'button', onclick: () => choosing() && tab(k, i) }, picture(face(CATS[k], ids[0]), seen++ < 9), make('b', { textContent: t }), make('span', { textContent: CATS[k].inv ? sum(ids.length, 'הזמנה אחת', 'הזמנות') : sum(ids.length, 'ברכה אחת', 'ברכות') }))); })))));
       return;
     }
-    pics.classList.remove('hub'); $('kc').textContent = c.inv ? 'סרט קצר עם סיפור, ובסופו השם, התאריך והמקום שלכם. נוגעים בהזמנה, והווילון נפתח' : 'נוגעים בברכה, והווילון נפתח';
+    pics.classList.remove('hub'); $('kc').textContent = c.inv ? `${c.g[t][3]}. ${priceOf(c.g[t][1])}` : 'נוגעים בברכה, והווילון נפתח';
     $('ks').hidden = c.g.length < 2; $('ks').replaceChildren(...c.g.map(([t, l], i) => { const n = Object.keys(l).length, b = make('button', { type: 'button', onclick: () => { if (i === onTopic) return; const y = pics.scrollTop; fill(i); pics.scrollTop = Math.min(y, 0); $('ks').children[i].focus({ preventScroll: true }); } }, t + ' ', make('i', { textContent: n })); b.setAttribute('aria-pressed', i === onTopic); return b; }));
-    $('kl').replaceChildren(...[c.g[onTopic]].map(([t, l, full]) => { const ids = Object.keys(l); return make('section', { className: 'sub' }, make('h3', { className: c.g.length > 1 ? 'vh' : '', textContent: full ?? t }), make('ul', {}, ...ids.map((id) => { const li = make('li', {}), b = make('button', { type: 'button' }, picture(face(c, id), seen++ < 6), make('b', { textContent: l[id] })); b.dataset.id = id; b.onclick = () => { if (!choosing()) return; pics.querySelector('.sel')?.classList.remove('sel'); li.classList.add('sel'); nav(id); show(id); }; li.append(b); return li; }))); })); midot();
+    $('kl').replaceChildren(...[c.g[onTopic]].map(([t, l, full]) => { const ids = Object.keys(l); return make('section', { className: 'sub' }, make('h3', { className: c.g.length > 1 ? 'vh' : '', textContent: full ?? t }), make('ul', {}, ...ids.map((id) => { const li = make('li', {}), b = make('button', { type: 'button' }, picture(face(c, id), seen++ < 6), make('b', { textContent: l[id] }), c.inv ? make('span', { textContent: SIMHA[id] }) : ''); b.dataset.id = id; b.onclick = () => { if (!choosing()) return; pics.querySelector('.sel')?.classList.remove('sel'); li.classList.add('sel'); nav(id); show(id); }; li.append(b); if (id !== 'photo') { li.append(itzBtn(make('button', { type: 'button', className: 'itz', onclick: () => choosing() && design(id) }), l[id])); } return li; }))); })); midot();
   }
   const lost = () => { const e = document.activeElement; return e === document.body || (choosing() && e.classList.contains('obj')) || (V.contains(e) && getComputedStyle(e).visibility === 'hidden'); }, focusTo = (e, ms) => later(() => { if (e.isConnected && lost()) e.focus({ preventScroll: true }); }, ms);
   function choose(k, from = home, topic = -1) {
@@ -152,8 +160,8 @@ export function makeShop({ calm, who, setWho, buy, photo, nav, fix, record, gir 
   }
   function show(id, quiet) {
     const picked = choosing(); clear(); now = id; main.stop(); main.set(id); if (!quiet) { main.v.muted = true; main.v.play().then(() => { if (!main.intro) main.v.pause(); }).catch(() => {}); }
-    const g = G[id], ph = id === 'photo', mute = !!(g.solo || g.self); $('nm').textContent = nameOf(id); { const [t, l, full] = CATS[inCat(id)].g.find(([, l]) => id in l), a = Object.keys(l); $('tp').textContent = (full ?? t) + (a.length > 1 ? `, ${a.indexOf(id) + 1} מתוך ${a.length}` : ''); } $('pr').textContent = `${g.price} ₪`; $('hn').value = who(); $('hn').placeholder = 'למשל ' + like(id); $('hl').hidden = mute; $('gir').hidden = !gir.f(id); $('gir').replaceChildren(...(gir.f(id) ? gir.btns(() => { kept = true; turn(now); }) : [])); $('live').textContent = nameOf(id);
-    $('buy').hidden = ph; $('ask').hidden = !ph; $('fix').href = fix(id); { const own = mute || inv(id), [a, b] = $('buy').children; a.textContent = inv(id) ? 'ממשיכים לפרטים' : 'ממשיכים להזמנה'; b.textContent = `${g.price} ₪`; $('pr').hidden = !ph; $('sh').hidden = ph; $('desk').classList.toggle('own', own); [own ? 'כותבים פרטים' : 'כותבים שם', own ? 'משלמים' : 'ברכה ותשלום', 'מקבלים'].forEach((t, i) => ($('sh').children[i].children[0].textContent = t)); step1(); } $('kol').hidden = ph || inv(id); V.classList.toggle('solo', $('kol').hidden); $('back').textContent = inv(id) ? 'חזרה להזמנות' : 'חזרה לברכות'; $('again').textContent = quiet ? (inv(id) ? 'לראות את ההזמנה' : 'לראות את הברכה') : 'לראות שוב';
+    const g = G[id], ph = id === 'photo', mute = !!(g.solo || g.self); $('nm').textContent = nameOf(id); { const [t, l, full] = CATS[inCat(id)].g.find(([, l]) => id in l), a = Object.keys(l); $('tp').textContent = (SIMHA[id] ? `הזמנה ל${SIMHA[id]}` : full ?? t) + (!SIMHA[id] && a.length > 1 ? `, ${a.indexOf(id) + 1} מתוך ${a.length}` : ''); } $('pr').textContent = `${g.price} ₪`; $('hn').value = who(); $('hn').placeholder = 'למשל ' + like(id); $('hl').hidden = mute; $('gir').hidden = !gir.f(id); $('gir').replaceChildren(...(gir.f(id) ? gir.btns(() => { kept = true; turn(now); }) : [])); $('live').textContent = nameOf(id);
+    $('buy').hidden = ph; $('ask').hidden = !ph; $('fix').href = fix(id); $('itz').hidden = ph; { const own = mute || inv(id), [a, b] = $('buy').children; a.textContent = inv(id) ? 'ממשיכים לפרטים' : 'ממשיכים להזמנה'; b.textContent = `${g.price} ₪`; $('pr').hidden = !ph; $('sh').hidden = ph; $('desk').classList.toggle('own', own); [own ? 'כותבים פרטים' : 'כותבים שם', own ? 'משלמים' : 'ברכה ותשלום', 'מקבלים'].forEach((t, i) => ($('sh').children[i].children[0].textContent = t)); step1(); } $('kol').hidden = ph || inv(id); V.classList.toggle('solo', $('kol').hidden); $('back').textContent = inv(id) ? 'חזרה להזמנות' : 'חזרה לברכות'; $('again').textContent = quiet ? (inv(id) ? 'לראות את ההזמנה' : 'לראות את הברכה') : 'לראות שוב';
     names(id); objs.forEach((b, k) => { b.classList.toggle('on', k === cat); b.setAttribute('aria-label', k === cat ? CATS[k].n + ', לכל הברכות' : CATS[k].n); });
     say([]); C.remove('turn', 'hold'); if (picked) { lay(); $('cam').offsetWidth; C.remove('kat'); C.add('play'); } else { C.add('play'); lay(); } cam(near); /* הוילון נפתח רק כשהסרטון כבר מוכן, אחרת מציץ הסוף שלו */
     const t0 = performance.now(), wait = () => { if (!quiet && !main.el.classList.contains('run') && performance.now() - t0 < 2500) return T.push(setTimeout(wait, 40)); main.paint(); cur?.go(1); if (!quiet) { if (FROM[id]) main.v.currentTime = FROM[id]; later(() => { main.whole(); if (FROM[id]) main.v.currentTime = FROM[id]; }, 700); } };
@@ -173,7 +181,7 @@ export function makeShop({ calm, who, setWho, buy, photo, nav, fix, record, gir 
   function object(k) { if (all(CATS[k]).length) { nav('@' + k); clear(); C.remove('hold'); if (olam && !calm) objs[k].children[0].animate([{ opacity: 0 }, { opacity: 1, offset: .35 }, { opacity: 0 }], { duration: 520, easing: 'ease-out' }); return choose(k); } if (saying !== SOON) say(SOON); }
   const step = (d) => { const l = all(CATS[cat]); turn(l[(l.indexOf(now) + d + l.length) % l.length]); };
   $('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('back').onclick = $('kb').onclick = () => me.close(); $('again').onclick = () => { $('again').textContent = 'לראות שוב'; main.whole(); };
-  $('buy').onclick = () => buy(now); $('kol').onclick = () => record(now); $('ask').href = photo;
+  $('buy').onclick = () => buy(now); $('kol').onclick = () => record(now); $('itz').onclick = () => design(now); $('ask').href = photo;
   $('hn').oninput = () => { setWho($('hn').value.trimStart()); main.paint(); step1(); }; $('hn').onkeydown = (e) => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); $('hn').blur(); if (who().trim()) buy(now); };
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && awake && (playing() || choosing()) && !document.querySelector('dialog[open]') && $('accp').hidden) me.close(); });
 

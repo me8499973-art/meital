@@ -2,8 +2,15 @@
    אותו ציור משמש לתצוגה, לדף של החברות ולסרטון הסופי, ולכן מה שרואים הוא מה שמקבלים.
    המידות לפי פריים של 1080 על 1920, 24 תמונות בשנייה, 340 תמונות. */
 /* הזמנה עם סיפור: אורך משלה, ובסופה הכותרת והפרטים. at: מתי עולה כל שורה, בשניות. snd: יש בה מוזיקה */
+import { DECO, paint, load, read, hexOf, FONTS } from './zaz.js';
 const was = (s, k, d) => String(s.f?.[k] ?? d).trim(), rows = (...a) => a.map((x) => x.trim()).filter(Boolean).join('\n');
 const inv = (len, at, title, when, time, place, o) => ({ inv: true, mark: 1.42, w: 1, solo: 'ההזמנה', price: 120, len, at, from: '', text: at[0] * 24, ink: [0, 1], fields: [[o.k, 'מה הכותרת?', title, 20], ['when', 'באיזה יום?', when, 26], ['time', 'באיזו שעה?', time, 8], ['place', 'איפה חוגגים?', place, 34], ['more', 'רוצים להוסיף שורה? (לא חובה)', '', 34]], ...o });
+/* הזמנה רגילה: תמונה, קישוט שזז בקוד, והפרטים. בלי סרט ובלי סיפור. at: מתי עולה כל שורה, בשניות.
+   y: איפה מתחילות המילים, x: האמצע, w: הרוחב, c ו-c2: צבע השם וצבע הפרטים, f: הכתב של השם, z: הגודל שלו */
+const zaz = (name, open, shem, when, time, place, { y, x = 540, w = 640, c, c2 = c, f = 'hand', z = 132, k = 1 }) => ({ inv: true, zaz: true, mark: 1.42, w: 1, solo: 'ההזמנה', price: ZAZ, len: 288, at: [.7, 1.2, 2.5, 3.1, 3.7], from: '', text: 17, ink: [0, 1], name, rule: { y: y + 70 * k + z * 1.24 + 30, x, c: c2 },
+  fields: [['open', 'מה לכתוב למעלה?', open, 34], ['shem', 'של מי השמחה?', shem, 26], ['when', 'באיזה יום?', when, 26], ['time', 'באיזו שעה?', time, 8], ['place', 'איפה חוגגים?', place, 34], ['more', 'רוצים להוסיף שורה? (לא חובה)', '', 34]],
+  lines: (s) => { const o = { x, w, c: c2, max: 1 }, t = was(s, 'time', time), y2 = y + 70 * k + z * 1.24 + 58; return [L(was(s, 'open', open), y, 48 * k, 'heebo', o), L(was(s, 'shem', shem), y + 70 * k, z, f, { ...o, c, lh: 1.16 }), L(was(s, 'when', when), y2, 62 * k, 'heebo', { ...o, b: 600 }), L((t && 'בשעה ' + t + ', ') + was(s, 'place', place), y2 + 84 * k, 54 * k, 'heebo', { ...o, max: 2 }), L(was(s, 'more', ''), y2 + 168 * k, 48 * k, 'heebo', o)]; } });
+const ZAZ = 90; // המחיר של הזמנה רגילה. אותו מחיר כתוב גם בקוד הסוכן, ושם הוא קובע
 const INK = '#4A3524', SOFT = '#5E4833', GOLD = '#A87B2C';
 /* שתי גרסאות להזמנה: הקיימת, ועם כיפה. כאן, ורק כאן, מדליקים הזמנה, אחרי ששלושת הקבצים שלה באתר: a/nerk.mp4, a/nerk.jpg, a/h/nerk.jpg.
    כשהכול מוכן: ['ner', 'shh', 'bar', 'bri']. ב-mak יש רק אישה, ולכן אין בה בחירה. הסרטון השני חייב להיות באותו אורך ובאותו קצב של הראשון */
@@ -139,6 +146,14 @@ export const G = {
     lines: (s) => [L(s.who ? 'מזל טוב, ' + s.who : 'מזל טוב', 130, 146, 'hand', { max: 1 }), L('הכביסה הכי קטנה בעולם', 310, 84, 'frank', { max: 1 }), L(s.msg, 432, 58, 'heebo', { c: SOFT, b: 400 }), L(s.from, 596, 54, 'heebo', { max: 1 })] },
   update2: { of: 'update', name: 'השמיכה הנסרגת', who: 'שמיכה קטנה נסרגת מעצמה, והודעה אחת ממנה לכולם', price: 50, text: 104, voice: 3, ink: [985, 95], msg: 'נולד לנו בן,\nותודה על כל ההודעות\nוהתפילות', max: 64, from: 'משפחת מזרחי', self: true,
     lines: (s) => [L('עדכון קטן מאיתנו', 110, 136, 'hand', { max: 1 }), L('ברוך השם, בידיים מלאות', 280, 78, 'frank', { max: 1 }), L(s.msg, 392, 58, 'heebo', { c: SOFT, b: 400, lh: 1.24, max: 3 }), L(s.from, 1790, 58, 'heebo', { max: 1 })] },
+  zh1: zaz('הזמנה, גן הוורדים', 'שמחים להזמין אתכם לחתונה של', 'שירה ואיתי', 'יום חמישי, 10.6.2027', '19:30', 'גן האלה, השרון', { y: 640, w: 700, c: '#7A5A22', c2: '#4A3524', z: 160 }),
+  zh2: zaz('הזמנה, חתונה מול הים', 'בשעה טובה מתחתנים', 'נועה ויונתן', 'יום שלישי, 1.6.2027', '18:00', 'חוף הזהב, נתניה', { y: 520, w: 540, c: '#2B4E57', z: 140 }),
+  zer: zaz('הזמנה, הטבעת והפריחה', 'שמחים להזמין אתכם לאירוסין של', 'מאיה ודניאל', 'יום רביעי, 10.3.2027', '20:00', 'אולמי הגן', { y: 440, x: 560, w: 640, c: '#FFFDF6', c2: '#FFFFFF', z: 150 }),
+  zbt: zaz('הזמנה, הכתר והפיות', 'מזמינים אתכם לבת המצווה של', 'אביגיל', 'יום חמישי, 24.6.2027', '19:00', 'אולמי הגן', { y: 560, w: 560, c: '#6A2B7E', c2: '#4C2A5C', z: 190 }),
+  zbm: zaz('הזמנה, הפנסים והזית', 'שמחים להזמין אתכם לבר המצווה של', 'איתמר', 'יום חמישי, 27.5.2027', '19:00', 'אולמי הגן', { y: 560, w: 600, c: '#FFFFFF', f: 'frank', z: 170 }),
+  zbr: zaz('הזמנה, הקישוטים הסרוגים', 'בשעה טובה, הברית של', 'הבן שלנו', 'יום רביעי, 7.4.2027', '13:00', 'אולמי הגן', { y: 690, w: 760, c: '#3F6288', c2: '#54432F', z: 160 }),
+  zy1: zaz('הזמנה, הבלונים', 'חוגגים יום הולדת עם', 'רוני בן 6!', 'יום שלישי, 16.2.2027', '17:00', 'רחוב השקד 4, חיפה', { y: 470, w: 640, c: '#B3321F', c2: '#4A3017', f: 'handn', z: 168 }),
+  zy2: zaz('הזמנה, ערב של אורות', 'מרימים כוסית לכבוד', 'יעל בת 40', 'יום חמישי, 11.2.2027', '20:30', 'אצלנו בבית', { y: 560, w: 640, c: '#FFE3B0', c2: '#FFF4E2', f: 'handn', z: 160 }),
   bday3: { w: 1, of: 'bday', name: 'יום הולדת', who: 'קטנוע עמוס מתנות ובלונים, מוכן ליציאה', price: 50, text: 196, voice: 5, ink: [980, 100], msg: 'שנה של שמש,\nדרכים וחברים', max: 60, from: 'באהבה, מכולנו',
     lines: (s) => [L('יום הולדת שמח', 60, 140, 'hand', { c: '#fff', max: 1 }), L(s.who, 330, 96, 'frank', { x: 222, w: 390, c: '#fff', max: 2 }), L(s.msg, s.who ? (s.who.length > 12 ? 545 : 452) : 340, 50, 'heebo', { x: 222, w: 390, c: '#fff', b: 500, max: 4 }), L(s.from, 1016, 48, 'heebo', { x: 230, w: 400, max: 2 })] },
   bday4: { w: 1, of: 'bday', name: 'יום הולדת', who: 'קרמל חם נמזג על עוגת שוקולד ופופקורן', price: 50, text: 196, voice: 7, ink: [980, 100], msg: 'שתהיה שנה טעימה\nעם הרבה סיבות לחגוג', max: 60, from: 'באהבה, מכולנו',
@@ -171,12 +186,15 @@ export const voiceAt = (id) => Math.min(G[id].voice ?? 2.4, 3.4);
 let T = { friends: [], update: [] };
 export const ready = Promise.all([
   fetch('a/tracks.json').then((r) => r.json()).then((j) => { T = j; }).catch(() => {}),
-  ...['400 40px Hand', '500 40px Frank', '400 40px Heebo', '700 40px Heebo', '700 40px HandN'].map((f) => document.fonts.load(f, 'מזל א7')),
+  ...['400 40px Hand', '500 40px Frank', '400 40px Heebo', '700 40px Heebo', '700 40px HandN', '400 40px Belle'].map((f) => document.fonts.load(f, 'מזל א7')),
 ]);
 /* לוגו והקלטה של הלקוחה: נשארים במכשיר שלה */
 export const pic = { logo: null, photo: null, voice: null };
-const FAM = { hand: 'Hand', handn: 'HandN', frank: 'Frank', heebo: 'Heebo' };
-const font = (l, s) => `${l.f === 'hand' ? 400 : l.f === 'handn' ? 700 : l.b} ${s}px ${FAM[l.f]}`;
+const FAM = { hand: 'Hand', handn: 'HandN', frank: 'Frank', heebo: 'Heebo', belle: 'Belle' };
+/* des: מה שבחרו ב"עיצוב לבד" לסרטון שמציירים עכשיו. הכתב מתחלף בכותרות, והצבע בכל המילים. מה שכתוב על חפץ (בלון, תווית, חולצה) נשאר */
+let des = null; const BIG = { hand: 1, handn: .94, frank: .8, belle: .86, heebo: .74 }, bright = (h) => [1, 3, 5].reduce((a, i, j) => a + parseInt(h.slice(i, i + 2), 16) * [.3, .59, .11][j], 0);
+const mine = (l, mid) => { if (!des || l.flat || mid) return l; const f = FONTS[des.f], c = hexOf(des.t), o = { ...l }; if (f && l.f !== 'heebo' && f !== l.f) { const z = BIG[f] / BIG[l.f]; o.f = f; o.s = Math.round(l.s * z / 2) * 2; o.y = l.y + (l.s - o.s) * l.lh / 2; } if (c) { o.c = c; o.glow = bright(c) > 150 ? 'rgba(30,18,10,.85)' : 'rgba(255,252,245,.98)'; } return o; };
+const font = (l, s) => `${l.f === 'hand' || l.f === 'belle' ? 400 : l.f === 'handn' ? 700 : l.b} ${s}px ${FAM[l.f]}`;
 /* שובר טקסט לשורות ומקטין אותו עד שהוא נכנס, בלי לחתוך מילים */
 function lay(ctx, l) {
   for (let s = l.s; s > 14; s -= 2) {
@@ -187,13 +205,13 @@ function lay(ctx, l) {
   return { s: 14, out: [String(l.t).replace(/\n/g, ' ')] };
 }
 function line(ctx, l, k, mid) {
-  if (!l.t || !String(l.t).trim()) return; if (l.f === 'handn') l = { ...l, t: String(l.t).replace(/(\d)([!?])/g, '$1\u2009$2') }; const { s, out } = lay(ctx, l); ctx.save();
+  l = mine(l, mid);  if (!l.t || !String(l.t).trim()) return; if (l.f === 'handn') l = { ...l, t: String(l.t).replace(/(\d)([!?])/g, '$1\u2009$2') }; const { s, out } = lay(ctx, l); ctx.save();
   ctx.font = font(l, s); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'rtl'; ctx.fillStyle = l.c;
   const low = l.y > 1700, h = s * l.lh, top = mid ? l.y - h * out.length / 2 : l.y + (out.length === 1 ? (l.s - s) * l.lh / 2 : 0);
   ctx.translate(l.x, top + h * out.length / 2); ctx.rotate(l.r * Math.PI / 180);
   const m = ctx.measureText('מ'), d = (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
-  ctx.shadowColor = l.c[1] === '#' || l.c.startsWith('#FF') ? 'rgba(40,26,12,.8)' : l.c === '#fff' ? 'rgba(40,50,80,.75)' : 'rgba(255,250,240,.95)'; ctx.shadowBlur = l.flat ? 0 : (low ? 14 : l.c === '#fff' ? 8 : 16) * k; if (l.flat) ctx.shadowColor = 'transparent';
-  for (let q = l.flat ? 1 : low ? -3 : l.c.startsWith('#FF') ? -1 : 0; q < 2; q++) out.forEach((o, i) => ctx.fillText(o, 0, h * (i + .5 - out.length / 2) + d));
+  ctx.shadowColor = l.c[1] === '#' || l.c.startsWith('#FF') ? 'rgba(40,26,12,.8)' : l.c === '#fff' ? 'rgba(40,50,80,.75)' : 'rgba(255,250,240,.95)'; ctx.shadowBlur = l.flat ? 0 : (low ? 14 : l.c === '#fff' ? 8 : 16) * k; if (l.flat) ctx.shadowColor = 'transparent'; if (l.glow) { ctx.shadowColor = l.glow; ctx.shadowBlur = 15 * k; }
+  for (let q = l.flat ? 1 : l.glow ? -1 : low ? -3 : l.c.startsWith('#FF') ? -1 : 0; q < 2; q++) out.forEach((o, i) => ctx.fillText(o, 0, h * (i + .5 - out.length / 2) + d));
   ctx.restore();
 }
 /* הלוגו של המשרד מוצג שלם ובלי שום שינוי, על הרקע שלו */
@@ -238,8 +256,22 @@ const cl = (v) => Math.max(0, Math.min(1, v)), ez = (v) => 1 - Math.pow(1 - cl(v
 /* עד שלוש שורות, בלי שורות ריקות, כדי שהטקסט לא יכסה את התמונה */
 const three = (t) => { const a = String(t ?? '').split('\n').map((x) => x.trim()).filter(Boolean); return [...a.slice(0, 2), a.slice(2).join(' ')].filter(Boolean).join('\n'); };
 let off;
+/* המילים של הזמנה רגילה: השם נכתב מימין לשמאל, ונצנצים הולכים אחרי הקצה שלו */
+function zazWords(ctx, W, id, f, s, full) {
+  const g = G[id], k = W / 1080, l = g.lines(s);
+  l.forEach((o, i) => { const st = g.at[i] * FPS, a = full ? 1 : ez((f - st) / 20); if (a <= 0 || !o.t) return;
+    if (i === 1 && !full && f < st + 34) { const p = io((f - st) / 34); off ??= document.createElement('canvas'); off.width = W; off.height = W * 16 / 9; const c = off.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); line(c, o, k); c.setTransform(k, 0, 0, k, 0, 0); const x = o.x + o.w / 2 + 40 - (o.w + 80) * p, m = c.createLinearGradient(x - 40, 0, x + 40, 0); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, '#000'); c.globalCompositeOperation = 'destination-in'; c.fillStyle = m; c.fillRect(0, 0, 1080, 1920); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(off, 0, 0);
+      ctx.setTransform(k, 0, 0, k, 0, 0); for (let j = 0; j < 9; j++) { const v = Math.sin((j + 1) * 91.7 + f * 1.3) * .5 + .5, r = 7 + 13 * v, X = x + (v - .5) * 90, Y = o.y + o.s * (.15 + 1.05 * ((j * .37 + f * .03) % 1)); ctx.globalAlpha = Math.sin(p * Math.PI) * v; ctx.fillStyle = j % 2 ? '#FFF6DC' : '#E3B659'; ctx.beginPath(); ctx.moveTo(X, Y - r); ctx.quadraticCurveTo(X, Y, X + r, Y); ctx.quadraticCurveTo(X, Y, X, Y + r); ctx.quadraticCurveTo(X, Y, X - r, Y); ctx.quadraticCurveTo(X, Y, X, Y - r); ctx.fill(); } ctx.globalAlpha = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); return; }
+    ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 18); line(ctx, o, k); ctx.globalAlpha = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); });
+  /* קו דק ויהלום קטן בין השם לפרטים */
+  const a = full ? 1 : ez((f - g.at[1] * FPS - 22) / 26); if (a > 0) { const r = g.rule, w = 150 * a; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = .85 * a; ctx.fillStyle = hexOf(des?.t) || r.c; ctx.fillRect(r.x - w, r.y, w - 16, 2.5); ctx.fillRect(r.x + 16, r.y, w - 16, 2.5); ctx.translate(r.x, r.y + 1); ctx.rotate(Math.PI / 4); ctx.fillRect(-6, -6, 12, 12); ctx.globalAlpha = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); }
+}
 /* מצייר את המילים על קנבס ברוחב W. f = מספר התמונה. full = הכל גלוי (לזמן הכתיבה) */
-export function draw(ctx, W, id, f, s, full) {
+export function draw(ctx, W, id, f, s, full) { des = read(s?.f?.itz); if (des || DECO[id]) paint(ctx, W / 1080, id, f, frames(id, s), des); try { words(ctx, W, id, f, s, full); } finally { des = null; } }
+/* מה שצריך לטעון לפני שמציירים: הקישוטים של ההזמנה ומה שבחרו בעיצוב */
+export const decor = (id, s) => load(id, read(s?.f?.itz));
+function words(ctx, W, id, f, s, full) {
+  if (G[id].zaz) return zazWords(ctx, W, id, f, s, full);
   if (G[id].inv) return G[id].lines(s).forEach((o, i) => { const a = full ? 1 : ez((f - G[id].at[i] * FPS) / 20); if (a <= 0) return; ctx.setTransform(W / 1080, 0, 0, W / 1080, 0, 0); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 18); line(ctx, o, W / 1080); ctx.globalAlpha = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); });
   const g = G[id], k = W / 1080, H = W * 16 / 9, ph = g.photo && pic.photo ? g.photo : null; let l = g.lines({ ...s, msg: three(s.msg ?? g.msg), from: s.from ?? g.from }).map((o) => (o.y > 1784 && !o.keep ? { ...o, y: 1784 } : o));
   if (ph?.k) { const y0 = l[0].y; l = l.map((o) => (o.y > 1400 ? o : { ...o, y: ph.t + (o.y - y0) * ph.k, s: Math.round(o.s * ph.k) })); }
@@ -284,8 +316,8 @@ export class Player {
     Object.assign(this, { el, get, o }); el.classList.add('scr'); el.innerHTML = '<img alt=""><video muted loop playsinline preload="none"></video><canvas></canvas>';
     [this.im, this.v, this.c] = el.children; this.c.width = o.w || 540; this.c.height = this.c.width * 16 / 9; this.x = this.c.getContext('2d'); this.v.addEventListener('playing', () => el.classList.add('run')); this.set(id);
   }
-  set(id) { const k = film(id, this.get(id)); if (this.id === id && this.k === k) return this.paint(1); const was = live.has(this); this.stop(); this.id = id; this.k = k; this.im.src = `a/${k}.jpg`; this.v.src = `a/${k}${this.o.w && this.o.w < 400 ? '-s' : ''}.mp4`; this.paint(1); if (was) this.play(); }
-  paint() { const more = this.intro ? pages(this.id, this.get(this.id)) - 2 : 0, left = more > (this.lap || 0); if (left && this.v.currentTime * FPS > LOOP - 4) { this.lap = (this.lap || 0) + 1; this.v.currentTime = (LOOP - SEG) / FPS; } const f0 = Math.floor(this.v.currentTime * FPS), f = !this.el.classList.contains('run') ? (G[this.id].len ?? N) - 1 : this.lap && this.intro ? LOOP + (this.lap - 1) * SEG + Math.min(SEG - 1, Math.max(0, f0 - LOOP + SEG)) : f0; const hold = G[this.id].at?.[0] ?? 6.3; if (this.o.full && this.v.currentTime < hold - .1 && !this.v.seeking && this.v.readyState > 1 && !this.intro) this.v.currentTime = hold; if (this.intro && pic.voice && !G[this.id].inv && !this.say && this.v.currentTime >= voiceAt(this.id)) { this.say = new Audio(pic.voice.url); this.say.onended = () => (this.v.volume = 1); this.v.volume = .26; this.say.play().catch(() => {}); } if (this.intro && !left && this.v.currentTime > (G[this.id].len ?? 340) / FPS - .37) { this.intro = false; this.v.muted = true; this.o.end?.(); } this.x.clearRect(0, 0, this.c.width, this.c.height); draw(this.x, this.c.width, this.id, f, this.get(this.id), this.o.full && !this.intro); if (this.o.mark && seal.complete) mark(this.x, this.c.width, G[this.id].mark ?? 1.06); }
+  set(id) { const k = film(id, this.get(id)); if (this.id === id && this.k === k) return this.paint(1); const was = live.has(this); this.stop(); this.id = id; this.k = k; this.im.src = `a/${k}.jpg`; this.v.src = `a/${k}${this.o.w && this.o.w < 400 ? '-s' : ''}.mp4`; this.paint(1); decor(id, this.get(id)).then(() => this.id === id && this.paint(1)); if (was) this.play(); }
+  paint() { const more = this.intro ? pages(this.id, this.get(this.id)) - 2 : 0, left = more > (this.lap || 0); if (left && this.v.currentTime * FPS > LOOP - 4) { this.lap = (this.lap || 0) + 1; this.v.currentTime = (LOOP - SEG) / FPS; } const f0 = Math.floor(this.v.currentTime * FPS), f = !this.el.classList.contains('run') ? (G[this.id].len ?? N) - 1 : this.lap && this.intro ? LOOP + (this.lap - 1) * SEG + Math.min(SEG - 1, Math.max(0, f0 - LOOP + SEG)) : f0; const hold = G[this.id].zaz ? 0 : G[this.id].at?.[0] ?? 6.3; if (this.o.full && this.v.currentTime < hold - .1 && !this.v.seeking && this.v.readyState > 1 && !this.intro) this.v.currentTime = hold; if (this.intro && pic.voice && !G[this.id].inv && !this.say && this.v.currentTime >= voiceAt(this.id)) { this.say = new Audio(pic.voice.url); this.say.onended = () => (this.v.volume = 1); this.v.volume = .26; this.say.play().catch(() => {}); } if (this.intro && !left && this.v.currentTime > (G[this.id].len ?? 340) / FPS - .37) { this.intro = false; this.v.muted = true; this.o.end?.(); } this.x.clearRect(0, 0, this.c.width, this.c.height); draw(this.x, this.c.width, this.id, f, this.get(this.id), this.o.full && !this.intro); if (this.o.mark && seal.complete) mark(this.x, this.c.width, G[this.id].mark ?? 1.06); }
   play() { if (this.o.skip && this.v.currentTime < 1) this.v.currentTime = this.o.skip; live.add(this); if (!on) { on = true; requestAnimationFrame(loop); } this.v.play().catch(() => { if (!this.v.muted && this.intro) { this.v.muted = true; this.v.play().catch(() => {}); } }); }
   whole() { this.hush(); this.lap = 0; this.intro = true; this.v.currentTime = 0; this.v.muted = !loud(this.id); this.play(); }
   hush() { this.say?.pause(); this.say = null; this.v.volume = 1; }
@@ -321,7 +353,7 @@ async function sound(id, blob, all) {
 }
 /* הסרטון הסופי: נוצר בתוך הדפדפן, תמונה אחר תמונה, ובסוף החותמת */
 export async function make(id, s, tick) {
-  const M = await import('./a/mediabunny.min.mjs'), blob = await fetch(`a/${film(id, s)}.mp4`).then((r) => r.blob()); await wax.decode().catch(() => {});
+  const M = await import('./a/mediabunny.min.mjs'), blob = await fetch(`a/${film(id, s)}.mp4`).then((r) => r.blob()); await Promise.all([wax.decode().catch(() => {}), decor(id, s)]);
   const input = new M.Input({ formats: M.ALL_FORMATS, source: new M.BlobSource(blob) }), output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
   const c = document.createElement('canvas'); c.width = 720; c.height = 1280; const x = c.getContext('2d', { alpha: false }), track = await input.getPrimaryVideoTrack(), codec = (await M.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: 48000, bitrate: 128e3 })) ? 'aac' : 'opus';
   const all = frames(id, s), long = all > N && !G[id].inv, vs = new M.CanvasSource(c, { codec: 'avc', bitrate: long ? 28e5 : G[id].inv ? 3e6 : 4e6 }), as = new M.AudioBufferSource({ codec, bitrate: 128e3 }); output.addVideoTrack(vs, { frameRate: FPS }); const buf = await sound(id, blob, all); if (buf) output.addAudioTrack(as); await output.start(); let i = 0;
