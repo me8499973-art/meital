@@ -140,3 +140,27 @@ html{overflow-y:scroll}#home:has(.shop:is(.kat,.play))>:not(.shop){display:none}
 
 @media(max-width:899px) and (orientation:portrait),(max-width:599px){#kat:has(#pics.hub) #pina::after{background:linear-gradient(#F3E8D6D9,#F3E8D6D9 62%,#F3E8D6)}#pics.hub{--cw:calc(50vw - 39px)}#kat:has(#pics.hub) :is(#kt,#kc){width:auto}}
 @media(min-width:900px) and (max-width:1130px){.head nav{gap:12px}.head nav a{font-size:15px}.head .logo{max-width:176px;height:auto}}
+
+/* ---------- הכרטיס של הברכה: מה עושים עכשיו, ומה הכפתור עושה ---------- */
+#sh{display:flex;justify-content:space-between;gap:4px;margin:16px 0 0;padding:0;list-style:none;counter-reset:sh;font-size:16px;line-height:1.2;color:var(--soft)}#sh[hidden]{display:none}
+#sh li{counter-increment:sh;flex:1 1 0;text-align:center}#sh li::before{content:counter(sh);display:block;width:26px;height:26px;margin:0 auto 5px;border-radius:50%;font:500 16px/26px Heebo;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);background:#FFFBF2}
+#sh [aria-current]{color:var(--ink);font-weight:500}#sh [aria-current]::before{background:var(--walnut);color:#FFFBF2;box-shadow:none}.shem #sh li:first-child::before{content:"✓" / "נכתב";background:#EBD9B4}
+#hn{background:#FFFDF8;border:1px solid var(--line);padding:0 12px;height:48px;margin-top:4px}#hn:focus-visible{border:2px solid #8A4B12;padding:0 11px}
+#desk #buy:not([hidden]),#pay{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:8px 18px;font-size:19px;font-weight:500;box-shadow:0 12px 22px -12px #4a2a13}#buy span,#pay span{pointer-events:none}#buy span+span,#pay span+span{display:flex;align-items:center;gap:12px;white-space:nowrap}
+#buy span+span::after,#pay span+span::after{content:"";width:9px;height:9px;border:solid;border-width:0 0 2px 2px;rotate:45deg;transition:translate .3s}#buy:hover span+span::after,#pay:hover span+span::after{translate:-4px 0}
+#desk.shem #buy{animation:er .9s ease-in-out .15s 2}@keyframes er{50%{box-shadow:0 0 0 7px #C9A56680,0 12px 22px -12px #4a2a13;background:#7D4A25}}@media(prefers-reduced-motion:reduce){#desk.shem #buy{animation:none}}.a-still #desk.shem #buy{animation:none}
+.a-big #sh{font-size:19px}.a-dark #sh,.a-dark #sh li::before{color:#000}.a-dark #sh [aria-current]::before{color:#fff;background:#000}
+@media(min-width:1500px){#sh{font-size:18px}#desk #buy{font-size:21px}}
+@media(max-height:520px) and (min-width:600px){#sh,#sh[hidden]{display:none}#hn{height:42px}#desk #buy:not([hidden]){min-height:46px;font-size:17px;padding:6px 12px}}
+@media(max-width:599px),(max-width:899px) and (orientation:portrait){
+ .shop:is(.solo,:not(.solo)) #desk{display:flex;flex-wrap:wrap;column-gap:10px}#desk>*{flex:0 0 100%}#desk #nm{order:-2;flex:1 0 auto}#desk #tp{order:-1;flex:0 1 auto;text-align:left;font-size:16px}#desk #pr{flex:0 0 100%;text-align:right}
+ #sh{margin-top:8px;gap:8px}#sh li{flex:0 0 auto;display:flex;align-items:center;gap:5px}#sh li::before{width:22px;height:22px;line-height:22px;margin:0}
+ #hl{margin-top:8px}#hn{height:46px;margin:0}
+ .shop:is(.solo,:not(.solo)) #desk #buy{margin:10px 0 0;min-height:54px}.shop:is(.solo,:not(.solo)) #desk :is(#kol,#fix){flex:1 1 calc(50% - 5px);margin:8px 0 0;min-height:48px;font-size:16px;line-height:1.2;padding:4px 8px;text-wrap:balance}
+}
+@media(max-width:350px){#sh li::before{display:none}}
+/* הטופס: הכפתור לתשלום נראה כל הזמן בתחתית, ומפנה מקום כשכותבים */
+.pb{position:sticky;bottom:0;z-index:4;display:grid;gap:10px;margin:0 -10px;padding:10px 10px max(10px,env(safe-area-inset-bottom));background:linear-gradient(#FAF1E300,#FAF1E3 14px)}html:has(#order:not([hidden])){scroll-padding-bottom:96px}
+@media(max-width:819px){.f:has(input:focus,textarea:focus)>.pb{position:static}}@media(max-width:899px) and (min-height:601px){html:has(#order:not([hidden])){scroll-padding-top:338px}}@media(max-height:600px){.pb{position:static}}
+/* המחיר לא נשבר לשורה לבד */
+#gc1,#gb1{text-wrap:balance;padding-inline:8px}@media(max-width:420px){#gc1,#gb1{font-size:18px}}

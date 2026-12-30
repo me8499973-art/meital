@@ -152,8 +152,8 @@ export function makeShop({ calm, who, setWho, buy, photo, nav, fix, record, gir 
   }
   function show(id, quiet) {
     const picked = choosing(); clear(); now = id; main.stop(); main.set(id); if (!quiet) { main.v.muted = true; main.v.play().then(() => { if (!main.intro) main.v.pause(); }).catch(() => {}); }
-    const g = G[id], ph = id === 'photo', mute = !!(g.solo || g.self); $('nm').textContent = nameOf(id); { const [t, l, full] = CATS[inCat(id)].g.find(([, l]) => id in l), a = Object.keys(l); $('tp').textContent = (full ?? t) + (a.length > 1 ? `, ${a.indexOf(id) + 1} מתוך ${a.length}` : ''); } $('pr').textContent = `${g.price} ₪`; $('hn').value = who(); $('hn').placeholder = like(id); $('hl').hidden = mute; $('gir').hidden = !gir.f(id); $('gir').replaceChildren(...(gir.f(id) ? gir.btns(() => { kept = true; turn(now); }) : [])); $('live').textContent = nameOf(id);
-    $('buy').hidden = ph; $('ask').hidden = !ph; $('fix').href = fix(id); $('buy').textContent = inv(id) ? 'להזמין הזמנה כזאת' : 'מה לכתוב על הברכה?'; $('kol').hidden = ph || inv(id); V.classList.toggle('solo', $('kol').hidden); $('back').textContent = inv(id) ? 'חזרה להזמנות' : 'חזרה לברכות'; $('again').textContent = quiet ? (inv(id) ? 'לראות את ההזמנה' : 'לראות את הברכה') : 'לראות שוב';
+    const g = G[id], ph = id === 'photo', mute = !!(g.solo || g.self); $('nm').textContent = nameOf(id); { const [t, l, full] = CATS[inCat(id)].g.find(([, l]) => id in l), a = Object.keys(l); $('tp').textContent = (full ?? t) + (a.length > 1 ? `, ${a.indexOf(id) + 1} מתוך ${a.length}` : ''); } $('pr').textContent = `${g.price} ₪`; $('hn').value = who(); $('hn').placeholder = 'למשל ' + like(id); $('hl').hidden = mute; $('gir').hidden = !gir.f(id); $('gir').replaceChildren(...(gir.f(id) ? gir.btns(() => { kept = true; turn(now); }) : [])); $('live').textContent = nameOf(id);
+    $('buy').hidden = ph; $('ask').hidden = !ph; $('fix').href = fix(id); { const own = mute || inv(id), [a, b] = $('buy').children; a.textContent = inv(id) ? 'ממשיכים לפרטים' : 'ממשיכים להזמנה'; b.textContent = `${g.price} ₪`; $('pr').hidden = !ph; $('sh').hidden = ph; $('desk').classList.toggle('own', own); [own ? 'כותבים פרטים' : 'כותבים שם', own ? 'משלמים' : 'ברכה ותשלום', 'מקבלים'].forEach((t, i) => ($('sh').children[i].children[0].textContent = t)); step1(); } $('kol').hidden = ph || inv(id); V.classList.toggle('solo', $('kol').hidden); $('back').textContent = inv(id) ? 'חזרה להזמנות' : 'חזרה לברכות'; $('again').textContent = quiet ? (inv(id) ? 'לראות את ההזמנה' : 'לראות את הברכה') : 'לראות שוב';
     names(id); objs.forEach((b, k) => { b.classList.toggle('on', k === cat); b.setAttribute('aria-label', k === cat ? CATS[k].n + ', לכל הברכות' : CATS[k].n); });
     say([]); C.remove('turn', 'hold'); if (picked) { lay(); $('cam').offsetWidth; C.remove('kat'); C.add('play'); } else { C.add('play'); lay(); } cam(near); /* הוילון נפתח רק כשהסרטון כבר מוכן, אחרת מציץ הסוף שלו */
     const t0 = performance.now(), wait = () => { if (!quiet && !main.el.classList.contains('run') && performance.now() - t0 < 2500) return T.push(setTimeout(wait, 40)); main.paint(); cur?.go(1); if (!quiet) { if (FROM[id]) main.v.currentTime = FROM[id]; later(() => { main.whole(); if (FROM[id]) main.v.currentTime = FROM[id]; }, 700); } };
@@ -167,12 +167,14 @@ export function makeShop({ calm, who, setWho, buy, photo, nav, fix, record, gir 
   /* מהברכה הפתוחה חזרה לתמונות: הוילון נסגר, ומתקרבים לדלפק */
   function toPics() { const id = now, k = cat; shut([], true); now = id; choose(k, near); }
   function toShop() { if (playing()) return shut(LINE); clear(); now = null; say(LINE); C.remove('hold'); cam(shelf); $('cam').offsetWidth; C.remove('kat'); cam(home); focusTo(objs[cat] ?? objs[0], olam ? 520 : 1500); }
+  /* כתבו שם: הצעד הראשון מסומן, והכפתור שממשיך להזמנה מתעורר */
+  const step1 = () => { const y = !$('desk').classList.contains('own') && !!who().trim(); $('desk').classList.toggle('shem', y); [...$('sh').children].forEach((e, i) => (i === +y ? e.setAttribute('aria-current', 'step') : e.removeAttribute('aria-current'))); };
   const turn = (id) => { nav(id, 'swap'); $('live').textContent = ''; shut([], true); now = id; later(() => show(id), 2650); };
   function object(k) { if (all(CATS[k]).length) { nav('@' + k); clear(); C.remove('hold'); if (olam && !calm) objs[k].children[0].animate([{ opacity: 0 }, { opacity: 1, offset: .35 }, { opacity: 0 }], { duration: 520, easing: 'ease-out' }); return choose(k); } if (saying !== SOON) say(SOON); }
   const step = (d) => { const l = all(CATS[cat]); turn(l[(l.indexOf(now) + d + l.length) % l.length]); };
   $('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('back').onclick = $('kb').onclick = () => me.close(); $('again').onclick = () => { $('again').textContent = 'לראות שוב'; main.whole(); };
   $('buy').onclick = () => buy(now); $('kol').onclick = () => record(now); $('ask').href = photo;
-  $('hn').oninput = () => { setWho($('hn').value.trimStart()); main.paint(); }; $('hn').onkeydown = (e) => { if (e.key === 'Enter') $('hn').blur(); };
+  $('hn').oninput = () => { setWho($('hn').value.trimStart()); main.paint(); step1(); }; $('hn').onkeydown = (e) => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); $('hn').blur(); if (who().trim()) buy(now); };
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && awake && (playing() || choosing()) && !document.querySelector('dialog[open]') && $('accp').hidden) me.close(); });
 
   const begin = async () => {
@@ -200,7 +202,7 @@ export function makeShop({ calm, who, setWho, buy, photo, nav, fix, record, gir 
       cat = inCat(id); show(id, !navigator.userActivation?.hasBeenActive);
     },
     sleep() { awake = false; if (!up) return; clear(); if (cur) cur.off = true; main.stop(); if (playing() || choosing()) { C.remove('play', 'turn', 'hold', 'kat'); cur?.go(0, .01); cam(home); now = null; } },
-    close() { if (playing()) { if (!nav('@' + cat, 'up')) toPics(); } else if (choosing() && !nav(null, 'up')) toShop(); }, paint() { if (up) { $('hn').value = who(); main.paint(); } }, redo() { if (up) lay(); }, dress() { pics.dataset.c = ''; }, /* הגרסה השתנתה: התמונות נבנות מחדש בכניסה הבאה */ get olam() { return olam; }, up: () => on ?? Promise.resolve(),
+    close() { if (playing()) { if (!nav('@' + cat, 'up')) toPics(); } else if (choosing() && !nav(null, 'up')) toShop(); }, paint() { if (up) { $('hn').value = who(); step1(); main.paint(); } }, redo() { if (up) lay(); }, dress() { pics.dataset.c = ''; }, /* הגרסה השתנתה: התמונות נבנות מחדש בכניסה הבאה */ get olam() { return olam; }, up: () => on ?? Promise.resolve(),
   };
   return me;
 }
