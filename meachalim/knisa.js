@@ -19,13 +19,22 @@ if (due()) load(pick()).catch(() => {}); /* התמונה של הדלת מתחי�
 const line = (k) => { if (!k) return [[0, 1], [0, 0], [1, 0], [1, 1]]; const p = [[0, 1]]; for (let i = 0; i <= 28; i++) { const a = Math.PI * (1 - i / 28); p.push([.5 + .5 * Math.cos(a), k - k * Math.sin(a)]); } return [...p, [1, 1]]; };
 const pc = (l) => l.map(([x, y]) => `${(x * 100).toFixed(3)}% ${(y * 100).toFixed(3)}%`).join(',');
 
+/* שלט העץ: מסמר, חוט, לוח אגוז ומסגרת זהב */
+const SHELET = `<svg viewBox="0 0 200 172"><defs><linearGradient id="kzw" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#7A4B28"/><stop offset=".5" stop-color="#623819"/><stop offset="1" stop-color="#4E2A12"/></linearGradient><linearGradient id="kzg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F0D594"/><stop offset=".45" stop-color="#C59A48"/><stop offset=".7" stop-color="#E9CC88"/><stop offset="1" stop-color="#A67C2D"/></linearGradient><radialGradient id="kzn" cx=".36" cy=".3" r=".8"><stop stop-color="#FFF0C4"/><stop offset=".5" stop-color="#C59A48"/><stop offset="1" stop-color="#6E4C16"/></radialGradient></defs>
+<g class="kz-lu"><path d="M100 8 38 98M100 8l62 90" fill="none" stroke="#6E4E27" stroke-width="2.6"/><path d="M100 8 38 98M100 8l62 90" fill="none" stroke="#C9A566" stroke-width="1.2" stroke-dasharray="2.4 1.6"/>
+<rect x="3" y="88" width="194" height="80" rx="5" fill="url(#kzw)"/><g fill="none" stroke="#2E1607" stroke-opacity=".2" stroke-width="1"><path d="M4 101q50-5 98 0t94-3M4 119q60 5 110-1t82 3M4 137q40-6 100-1t92-2M4 154q70 4 110 0t82 1"/></g><path d="M5 91.5Q5 89 8 89H192q3 0 3 2.5" fill="none" stroke="#C08B5C" stroke-width="1.4"/>
+<path d="M18 95.5H182a7.5 7.5 0 0 0 7.5 7.5V153a7.5 7.5 0 0 0-7.5 7.5H18a7.5 7.5 0 0 0-7.5-7.5V103a7.5 7.5 0 0 0 7.5-7.5Z" fill="none" stroke="url(#kzg)" stroke-width="2"/>
+<circle cx="38" cy="98" r="3.6" fill="url(#kzn)"/><circle cx="162" cy="98" r="3.6" fill="url(#kzn)"/><text x="103" y="144.5" text-anchor="middle" direction="ltr">OPEN</text></g><circle cx="100" cy="8" r="5" fill="url(#kzn)" class="kz-ms"/></svg>`;
+
 export async function knisa(calm, shop, out = false) {
   if (!out && !due()) return mark();
   const V = document.getElementById('shop'), C = V.classList; let f = null, go = false, over = false, anims = [], svc = [];
   const wall = mk('img', { className: 'kz-kir', alt: '', draggable: false }), leaf = mk('span', { className: 'kz-kanaf' }), slice = mk('img', { alt: '', draggable: false }), shade = mk('span', { className: 'kz-tzel' }), axis = mk('span', { className: 'kz-tz' }, leaf), deep = mk('span', { className: 'kz-omek' }), glow = mk('span', { className: 'kz-or' }), ring = mk('span', { className: 'kz-hila' });
   const sign = mk('img', { className: 'kz-shelet', src: 'a/logo-dark.svg', alt: '', width: 671, height: 212 }), door = mk('button', { type: 'button', className: 'kz-delet' }), front = mk('div', { className: 'kz-hazit' }, deep, glow, axis, wall, ring, sign, door);
-  const tip = mk('p', { textContent: 'לוחצים על הדלת ונכנסים' }), fast = mk('a', { href: '#hakol', textContent: 'ישר לכל הברכות' }), foot = mk('div', { className: 'kz-foot' }, tip, fast), box = mk('div', { id: 'knisa' }, front, foot);
-  leaf.append(slice, shade); door.setAttribute('aria-label', 'לוחצים על הדלת ונכנסים לחנות מאחלים בקליק'); if (!out) C.add('bahutz'); V.append(box);
+  /* השלט שתלוי על הדלת. הוא בתוך הכנף, ולכן הוא נפתח יחד איתה */
+  const open1 = mk('span', { className: 'kz-open', innerHTML: SHELET }), remez = mk('span', { className: 'kz-remez', innerHTML: '<svg><path/><path/></svg><b>לחצו</b>' }); open1.setAttribute('aria-hidden', 'true'); remez.setAttribute('aria-hidden', 'true'); if (!calm) open1.classList.add('naa');
+  const fast = mk('a', { href: '#hakol', textContent: 'ישר לכל הברכות' }), foot = mk('div', { className: 'kz-foot' }, fast), box = mk('div', { id: 'knisa' }, front, foot);
+  leaf.append(slice, open1, shade); front.append(remez); door.setAttribute('aria-label', 'לוחצים על הדלת ונכנסים לחנות מאחלים בקליק'); if (!out) C.add('bahutz'); V.append(box);
 
   /* מה רואים מהחזית במסך הזה: השלט והדלת תמיד שלמים, הדלת באמצע וגדולה ככל שאפשר, ולמטה יש מקום לכיתוב */
   let P = null;
@@ -35,6 +44,10 @@ export async function knisa(calm, shop, out = false) {
     const x = clamp(vw / 2 - (l + r) / 2 * W, vw - W, 0), y = clamp(Math.max(8, (room - (b - top) * H) / 2) - top * H, vh - H, 0); P = { vw, vh, x, y, l: x + l * W, r: x + r * W, t: y + t * H, b: y + b * H };
     const put = (e, X, Y, w, h) => Object.assign(e.style, { left: X + 'px', top: Y + 'px', width: w + 'px', height: h + 'px' }), dw = (r - l) * W, dh = (b - t) * H, edge = line(f.keshet);
     put(front, x, y, W, H); for (const e of [axis, deep, glow, ring, door]) put(e, l * W, t * H, dw, dh); put(slice, -l * W, -t * H, W, H); put(sign, sl * W, st * H, (sr - sl) * W, (sb - st) * H);
+    /* השלט תלוי על מסמר בקורה העליונה של הדלת, והגודל שלו לפי הדלת. לידו המילה לחצו, וחץ שיוצא ממנה אל השלט */
+    const ow = dw * .7, k = ow / 200, oy = dh * .03 - 8 * k; put(open1, (dw - ow) / 2, oy, ow, 172 * k); open1.style.transformOrigin = `50% ${8 * k}px`;
+    const fs = clamp(dw * .25, 30, vw < 600 ? 36 : 50), [arrow, tail] = remez.querySelectorAll('path'), word = remez.lastChild; word.style.fontSize = fs + 'px'; const ww = word.offsetWidth, sx = l * W + dw / 2 + ow / 2 + 3, sy = t * H + oy + 128 * k, wx = Math.min(r * W + dw * .3, vw - x - ww - fs * .5 - 8), wy = sy + fs * .3, ax = wx + ww * .52, ay = wy + fs * .1;
+    Object.assign(word.style, { left: wx + 'px', top: wy + 'px' }); arrow.setAttribute('d', `M${ax} ${ay}C${ax + fs * .1} ${sy - fs * .35} ${sx + (ax - sx) * .5} ${sy - fs * .62} ${sx} ${sy}`); tail.setAttribute('d', `M${sx + fs * .1} ${sy - fs * .34}Q${sx + fs * .06} ${sy - fs * .12} ${sx} ${sy}Q${sx + fs * .2} ${sy + fs * .02} ${sx + fs * .37} ${sy + fs * .07}`);
     axis.style.perspective = dh * 2.1 + 'px'; leaf.style.transformOrigin = `${f.tzir} center`; leaf.style.clipPath = deep.style.clipPath = glow.style.clipPath = `polygon(${pc(edge)})`; ring.style.borderRadius = f.keshet ? `50% 50% 0 0/${f.keshet * 100}% ${f.keshet * 100}% 0 0` : '';
     wall.style.clipPath = `polygon(${pc([[0, 0], [0, 1], [l, 1], ...edge.map(([u, v]) => [l + u * (r - l), t + v * (b - t)]), [l, b], [l, 1], [1, 1], [1, 0]])})`;
   };
@@ -76,6 +89,6 @@ export async function knisa(calm, shop, out = false) {
     run(shade, [{ opacity: .55 }, { opacity: 0 }], 900, M - 150, 'ease-in-out'); await run(leaf, [{ transform: `rotateY(${f.tzir === 'left' ? 83 : -83}deg)` }, { transform: 'rotateY(0deg)' }], 900, M - 150, 'cubic-bezier(.45,.05,.25,1)').finished.catch(() => {});
     if (over) return; anims.forEach((a) => a.cancel()); anims = []; box.classList.remove('nichnasim'); go = false; dress().catch(() => {});
   }
-  door.onclick = open; box.onclick = (e) => { if (e.target === box || e.target === wall || e.target === sign || e.target === tip) open(); }; addEventListener('resize', size); addEventListener('keydown', key); addEventListener('hashchange', leave);
+  door.onclick = open; box.onclick = (e) => { if (e.target === box || e.target === wall || e.target === sign) open(); }; addEventListener('resize', size); addEventListener('keydown', key); addEventListener('hashchange', leave);
   try { await dress(); if (over) return; if (out) { box.classList.add('muchan'); await exit(); if (out.keys) door.focus({ preventScroll: true }); } else box.classList.add('muchan'); } catch (e) { console.log('כניסה', e.message); end(); }
 }

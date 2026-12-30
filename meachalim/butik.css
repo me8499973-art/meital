@@ -52,6 +52,9 @@ body{background:var(--paper)}
 .d3 #counter{left:0;top:0;right:auto;width:0;height:0;z-index:4}.d3 .obj{transition:none}.d3 .obj img{display:none}
 .d3 .obj i{display:block;inset:-16% -22%;translate:none;opacity:0;background:radial-gradient(closest-side,#FFF6DCE6,#FFEDBE8C 45%,#FFEDBE00);transition:opacity .35s}.d3 .obj:hover i,.d3 .obj:focus-visible i{opacity:.55}
 .d3 .obj b{transition:none;right:auto;translate:-50% -50%;white-space:nowrap;font-family:Frank,serif;font-weight:500;line-height:1.15;color:#40240F;text-shadow:0 1px 0 #FFFAF0,0 0 9px #FBF3E5}.d3 .obj b::after{margin-top:.1em;height:1.5px;width:100%;background:#8A4B12}
+/* השם מתעגל על ההדום: האותיות יושבות אחת אחת, וכל אחת מוטה ומוצרת לפי המקום שלה */
+.d3 .obj b.kav{width:0;height:0;translate:none;line-height:1;background:none;text-shadow:none}.d3 .obj b.kav::after{display:none}.kav-o{position:absolute;left:0;top:0;direction:ltr}.kav-o span{position:absolute;left:0;top:0;white-space:pre;transform-origin:0 0;line-height:1;color:#2E170A;text-shadow:0 1px .6px #FFFBF2E6,0 0 3px #FBF1E099,0 0 8px #FBF1E0B3}.kav-o span::before{content:attr(data-o)}
+.kav svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}.kav path{fill:none;stroke:none;stroke-width:3;stroke-linejoin:round}.d3 .obj:focus-visible b.kav{outline:none}.obj:focus-visible .kav path{stroke:#8A4B12}.a-dark .kav path{fill:#fff}.a-dark .kav-o span{color:#000;text-shadow:none}@media(hover:hover){.obj:hover .kav-o span{color:#5A2E10}}
 .d3 .obj:hover b,.d3 .obj:focus-visible b{color:#1F0F04}.d3 .obj:focus-visible b{outline:3px solid #8A4B12;outline-offset:5px}
 .d3 #kir{position:absolute;inset:0;z-index:3;pointer-events:none}#kir p{position:absolute;left:0;top:0;max-width:none;text-align:center;white-space:pre;font:500 30px/1.12 Frank,serif;color:#4A2C18;text-shadow:0 1px 0 #FFF7E8}#kir .yad{font-family:Hand,Frank,serif;font-weight:400;line-height:1.05;color:#6B3F1E}
 .d3 #kir.gov{inset:auto 0;top:104px}#kir.gov p{position:static;white-space:normal;font-size:clamp(20px,5.9vw,30px);color:#3A2213;font-weight:500;text-shadow:0 0 14px #FFF6E5,0 0 5px #FFF6E5}#kir.gov .yad{font-size:clamp(34px,10.4vw,54px);margin-top:4px;color:#532E13;font-weight:400}
@@ -69,14 +72,17 @@ body{background:var(--paper)}
 .kz-hazit,.kz-hazit>*{position:absolute}.kz-hazit{will-change:transform}.kz-kir{inset:0;width:100%;height:100%;max-width:none;user-select:none}
 .kz-kanaf{position:absolute;inset:0;display:block;overflow:hidden;transition:transform .7s var(--m)}.kz-kanaf img{position:absolute;max-width:none}.kz-tzel{position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,#1d0e06,#1d0e0680)}[data-tzir=right] .kz-tzel{background:linear-gradient(270deg,#1d0e06,#1d0e0680)}
 .kz-omek{box-shadow:inset 0 0 0 2px #2b170c99,inset 0 10px 34px #2b170c8c}.kz-or{background:radial-gradient(90% 70% at 50% 45%,#FFF3D0,#FFDf9ed9 60%,#F6C57599)}
-/* הרמז היחיד: אור רך שנושם מסביב לדלת */
+/* השלט שתלוי על הדלת, והמילה לחצו עם החץ לידו */
+.kz-open{position:absolute;display:block;pointer-events:none}.kz-open svg{display:block;width:100%;height:100%;overflow:visible}.kz-lu{filter:drop-shadow(0 1px 1px #2b170c80) drop-shadow(3px 7px 6px #2b170c73)}.kz-ms{filter:drop-shadow(1px 2px 1.5px #2b170c8c)}.kz-open text{font:500 45px Frank,serif;letter-spacing:6px;fill:#F8E7C2}
+.kz-open.naa{animation:kz-naa 5.5s ease-in-out infinite alternate}@keyframes kz-naa{from{transform:rotate(-.9deg)}to{transform:rotate(.9deg)}}.nichnasim .kz-open{animation-play-state:paused}
+.kz-remez{left:0;top:0;pointer-events:none;color:#4A2A14;transition:opacity .3s}.nichnasim .kz-remez{opacity:0}.kz-remez svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}.kz-remez path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.kz-remez b{position:absolute;white-space:nowrap;font:400 32px/1 Hand,Frank,serif;text-shadow:0 0 10px #FFF6E5,0 0 4px #FFF6E5}.a-dark .kz-remez{color:#000}
+/* אור רך שנושם מסביב לדלת */
 .kz-hila{pointer-events:none;box-shadow:0 0 26px 4px #FFD98Ccc,0 0 90px 22px #FFD98C80;opacity:.35;animation:kz-or 2.8s ease-in-out infinite alternate}@keyframes kz-or{to{opacity:.95}}.nichnasim .kz-hila{animation:none}
 .kz-shelet{object-fit:contain;padding:.4% 1%;pointer-events:none}
 .shop .kz-delet{padding:0;cursor:pointer;background:none;touch-action:manipulation}.kz-delet:focus-visible{outline:4px solid #FFF6E4;outline-offset:-10px;box-shadow:inset 0 0 0 14px #6B3F1E}
 .kz-foot{position:absolute;inset:auto 0 0;display:grid;justify-items:center;gap:2px;padding:30px 20px max(12px,env(safe-area-inset-bottom));text-align:center;color:var(--ink);pointer-events:none;background:linear-gradient(#F8EEDC00,#F8EEDCEB 46%)}
-.kz-foot p{font:500 clamp(25px,2vw,32px)/1.25 Frank,serif;max-width:none;pointer-events:auto;cursor:pointer}.kz-foot a{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font-size:18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}.kz-foot a:focus-visible{outline-offset:-2px}
-@media(min-aspect-ratio:95/100){.kz-foot{grid-template-columns:1fr auto 1fr;justify-items:start;align-items:center;gap:8px 26px;padding:16px 20px 6px;background:linear-gradient(#F8EEDC00,#F8EEDCF2 22px)}}
-@media(min-aspect-ratio:95/100){.kz-foot p{grid-column:2}}
+.kz-foot a{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font-size:18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}.kz-foot a:focus-visible{outline-offset:-2px}
+@media(min-aspect-ratio:95/100){.kz-foot{padding:16px 20px 6px;background:linear-gradient(#F8EEDC00,#F8EEDCF2 22px)}}
 /* טלפון שוכב: אין מקום לשורה ולכפתורים יחד, ולכן נשארים הכפתורים */
 @media(max-height:519px) and (min-width:600px){.d3 #line{font-size:0}.d3 #line a{font-size:16px}}
 .nichnasim .kz-foot{pointer-events:none}.nichnasim .kz-foot *{pointer-events:none}
@@ -133,3 +139,4 @@ html{overflow-y:scroll}#home:has(.shop:is(.kat,.play))>:not(.shop){display:none}
 @media(max-width:599px){#kg{flex-wrap:wrap;justify-content:center;column-gap:clamp(6px,3.4vw,20px)}#kg button{font-size:18px;min-height:44px;padding:0 6px}#pina{inset:156px 0 auto}}
 
 @media(max-width:899px) and (orientation:portrait),(max-width:599px){#kat:has(#pics.hub) #pina::after{background:linear-gradient(#F3E8D6D9,#F3E8D6D9 62%,#F3E8D6)}#pics.hub{--cw:calc(50vw - 39px)}#kat:has(#pics.hub) :is(#kt,#kc){width:auto}}
+@media(min-width:900px) and (max-width:1130px){.head nav{gap:12px}.head nav a{font-size:15px}.head .logo{max-width:176px;height:auto}}
