@@ -113,22 +113,31 @@ export function makeShop({ calm, who, setWho, buy, photo, nav, fix, record, gir 
   const picture = (src, eager) => { const m = make('img', { alt: '', draggable: false, loading: eager ? 'eager' : 'lazy', width: 540, height: 675 }); m.onload = () => m.classList.add('ok'); m.src = src; if (m.complete) m.classList.add('ok'); return m; };
   const face = (c, id) => (c.inv ? gir.face(id) : `a/p/${id}.webp`), tab = (k, topic = -1) => { if (k === cat) return jump(topic); nav('@' + k, 'swap'); choose(k, shelf, topic); };
   $('kg').append(...TABS.map((k) => { const b = make('button', { type: 'button', textContent: CATS[k].n, onclick: () => tab(k) }); b.dataset.k = k; return b; }));
-  function jump(i) { const e = i < 0 ? null : pics.querySelectorAll('.sub')[i]; pics.scrollTo({ top: e ? e.getBoundingClientRect().top - pics.getBoundingClientRect().top + pics.scrollTop - 14 : 0, behavior: calm ? 'auto' : 'smooth' }); if (e) e.querySelector('button').focus({ preventScroll: true }); }
-  function fill() {
-    const c = CATS[cat]; let seen = 0; $('kat').style.setProperty('--pina', `url(a/pina-${c.hub ? 'hakol' : c.key}.webp)`); pics.dataset.c = cat; $('kt').textContent = c.hub ? 'כל הברכות לפי נושא' : c.inv ? 'הזמנות מונפשות' : c.n;
+  /* בכל רגע רואים נושא אחד, עם כל הברכות שלו. הנושאים האחרים מחכים בכפתורים שמעליו */
+  let onTopic = 0; const topicOf = (c, id) => c.g.findIndex((g) => id in g[1]);
+  function jump(i) { if (i >= 0 && i !== onTopic) fill(i); pics.scrollTop = 0; if (i >= 0) $('kl').querySelector('button')?.focus({ preventScroll: true }); }
+  /* הגודל של התמונות נבחר כך שכל הנושא נכנס במסך, בלי תמונה חתוכה למטה. כשאין מספיק מקום נשאר הגודל הרגיל, וגוללים */
+  function midot() {
+    const l = $('kl'), a = [...l.querySelectorAll('li')], h = CATS[cat].hub; l.style.removeProperty('--cw'); if (h || !a.length) return;
+    for (let again = 0; again < 3; again++) { const W = l.clientWidth, p = pics.getBoundingClientRect(), H = p.bottom - l.querySelector('ul').getBoundingClientRect().top - pics.scrollTop - (small ? 78 : 30), one = a[0].querySelector('img'), side = a[0].offsetWidth - one.offsetWidth + 2, low = Math.max(...a.map((e) => e.offsetHeight - one.offsetHeight)), n = a.length; if (!one.offsetWidth) return;
+    let best = 0; for (let c = 1; c <= n; c++) { const rows = Math.ceil(n / c); best = Math.max(best, Math.min(small ? 210 : innerWidth >= 1500 ? 300 : 260, Math.floor(W / c) - side, ((H - (rows - 1) * 22) / rows - low) * .8)); }
+    if (best >= (small ? 112 : 104)) l.style.setProperty('--cw', Math.floor(best) + 'px'); else { l.style.removeProperty('--cw'); return; } }
+  }
+  function fill(t = 0) {
+    const c = CATS[cat]; let seen = 0; onTopic = t; $('kat').style.setProperty('--pina', `url(a/pina-${c.hub ? 'hakol' : c.key}.webp)`); pics.dataset.c = cat; $('kt').textContent = c.hub ? 'כל הברכות לפי נושא' : c.inv ? 'הזמנות מונפשות' : c.n;
     [...$('kg').children].forEach((b) => b.setAttribute('aria-pressed', +b.dataset.k === cat));
     if (c.hub) {
-      $('kc').textContent = 'בוחרים נושא, ורואים את כל הברכות שלו'; $('ks').hidden = true; pics.classList.add('hub');
+      $('kc').textContent = 'בוחרים נושא, ורואים את כל הברכות שלו'; $('ks').hidden = true; pics.classList.add('hub'); midot();
       $('kl').replaceChildren(...[0, 1, 2, 3, 5].map((k) => make('section', { className: 'sub' }, make('h3', { textContent: CATS[k].inv ? 'הזמנות מונפשות' : CATS[k].n }), make('ul', {}, ...CATS[k].g.map(([t, l], i) => { const ids = Object.keys(l); return make('li', {}, make('button', { type: 'button', onclick: () => choosing() && tab(k, i) }, picture(face(CATS[k], ids[0]), seen++ < 9), make('b', { textContent: t }), make('span', { textContent: CATS[k].inv ? sum(ids.length, 'הזמנה אחת', 'הזמנות') : sum(ids.length, 'ברכה אחת', 'ברכות') }))); })))));
       return;
     }
     pics.classList.remove('hub'); $('kc').textContent = c.inv ? 'סרט קצר עם סיפור, ובסופו השם, התאריך והמקום שלכם. נוגעים בהזמנה, והווילון נפתח' : 'נוגעים בברכה, והווילון נפתח';
-    $('ks').hidden = c.g.length < 2; $('ks').replaceChildren(...c.g.map(([t, l], i) => { const n = Object.keys(l).length, b = make('button', { type: 'button', onclick: () => jump(i) }, t + ' ', make('i', { textContent: n })); return b; }));
-    $('kl').replaceChildren(...c.g.map(([t, l, full]) => { const ids = Object.keys(l); return make('section', { className: 'sub' }, make('h3', { textContent: full ?? t }), make('ul', {}, ...ids.map((id) => { const li = make('li', {}), b = make('button', { type: 'button' }, picture(face(c, id), seen++ < 6), make('b', { textContent: l[id] })); b.dataset.id = id; b.onclick = () => { if (!choosing()) return; pics.querySelector('.sel')?.classList.remove('sel'); li.classList.add('sel'); nav(id); show(id); }; li.append(b); return li; }))); }));
+    $('ks').hidden = c.g.length < 2; $('ks').replaceChildren(...c.g.map(([t, l], i) => { const n = Object.keys(l).length, b = make('button', { type: 'button', onclick: () => { if (i === onTopic) return; const y = pics.scrollTop; fill(i); pics.scrollTop = Math.min(y, 0); $('ks').children[i].focus({ preventScroll: true }); } }, t + ' ', make('i', { textContent: n })); b.setAttribute('aria-pressed', i === onTopic); return b; }));
+    $('kl').replaceChildren(...[c.g[onTopic]].map(([t, l, full]) => { const ids = Object.keys(l); return make('section', { className: 'sub' }, make('h3', { className: c.g.length > 1 ? 'vh' : '', textContent: full ?? t }), make('ul', {}, ...ids.map((id) => { const li = make('li', {}), b = make('button', { type: 'button' }, picture(face(c, id), seen++ < 6), make('b', { textContent: l[id] })); b.dataset.id = id; b.onclick = () => { if (!choosing()) return; pics.querySelector('.sel')?.classList.remove('sel'); li.classList.add('sel'); nav(id); show(id); }; li.append(b); return li; }))); })); midot();
   }
   const lost = () => { const e = document.activeElement; return e === document.body || (choosing() && e.classList.contains('obj')) || (V.contains(e) && getComputedStyle(e).visibility === 'hidden'); }, focusTo = (e, ms) => later(() => { if (e.isConnected && lost()) e.focus({ preventScroll: true }); }, ms);
   function choose(k, from = home, topic = -1) {
-    const was = now; if (cat !== k || pics.dataset.c !== String(k)) { cat = k; fill(); pics.scrollTop = 0; } pics.querySelector('.sel')?.classList.remove('sel'); say([]); now = null; lay(); cam(from); $('cam').offsetWidth; C.add('kat'); C.remove('play', 'turn'); cam(shelf);
+    const was = now; const t = topic >= 0 ? topic : was ? topicOf(CATS[k], was) : cat === k ? onTopic : 0; if (cat !== k || pics.dataset.c !== String(k) || (t >= 0 && t !== onTopic)) { cat = k; fill(Math.max(t, 0)); pics.scrollTop = 0; } pics.querySelector('.sel')?.classList.remove('sel'); say([]); now = null; lay(); cam(from); $('cam').offsetWidth; C.add('kat'); C.remove('play', 'turn'); cam(shelf);
     const b = was && pics.querySelector(`[data-id="${was}"]`); if (b) { const x = b.getBoundingClientRect(), y = pics.getBoundingClientRect(); if (x.top < y.top || x.bottom > y.bottom) pics.scrollBy({ top: x.top - y.top - 90, behavior: 'instant' }); } if (topic >= 0) jump(topic); else focusTo(b || $('kt'), olam ? 650 : 1300);
   }
 
@@ -175,7 +184,7 @@ export function makeShop({ calm, who, setWho, buy, photo, nav, fix, record, gir 
     if (olam) { $('cam').after(olam.cv, olam.kir, $('counter')); C.add('d3'); }
     up = true; sc = null; lay(pick()); if (cur) cur.off = !awake; requestAnimationFrame(breathe);
     /* מקלדת של טלפון לא מזיזה את החנות */
-    addEventListener('resize', () => { if (awake && (document.activeElement !== $('hn') || V.clientWidth !== wide) && (V.clientWidth !== wide || V.clientHeight !== tall)) fit(); }); $('hn').onblur = () => setTimeout(() => { if (awake && (V.clientWidth !== wide || V.clientHeight !== tall)) fit(); }, 250);
+    addEventListener('resize', () => { if (awake && (document.activeElement !== $('hn') || V.clientWidth !== wide) && (V.clientWidth !== wide || V.clientHeight !== tall)) { fit(); if (choosing()) midot(); } }); $('hn').onblur = () => setTimeout(() => { if (awake && (V.clientWidth !== wide || V.clientHeight !== tall)) fit(); }, 250);
     /* גללו למטה: הסרטון והבד עוצרים, וממשיכים כשחוזרים */
     new IntersectionObserver(([e]) => { const s = e.isIntersecting; if (cur) cur.off = !s; if (!playing()) return; if (!s) { main.hush(); main.v.pause(); } else if (main.intro) main.play(); }, { threshold: .05 }).observe(V);
     ready.then(() => main.paint()); C.add('in');
