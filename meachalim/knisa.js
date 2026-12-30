@@ -19,13 +19,13 @@ if (due()) load(pick()).catch(() => {}); /* התמונה של הדלת מתחי�
 const line = (k) => { if (!k) return [[0, 1], [0, 0], [1, 0], [1, 1]]; const p = [[0, 1]]; for (let i = 0; i <= 28; i++) { const a = Math.PI * (1 - i / 28); p.push([.5 + .5 * Math.cos(a), k - k * Math.sin(a)]); } return [...p, [1, 1]]; };
 const pc = (l) => l.map(([x, y]) => `${(x * 100).toFixed(3)}% ${(y * 100).toFixed(3)}%`).join(',');
 
-export async function knisa(calm, shop) {
-  if (!due()) return mark();
+export async function knisa(calm, shop, out = false) {
+  if (!out && !due()) return mark();
   const V = document.getElementById('shop'), C = V.classList; let f = null, go = false, over = false, anims = [], svc = [];
   const wall = mk('img', { className: 'kz-kir', alt: '', draggable: false }), leaf = mk('span', { className: 'kz-kanaf' }), slice = mk('img', { alt: '', draggable: false }), shade = mk('span', { className: 'kz-tzel' }), axis = mk('span', { className: 'kz-tz' }, leaf), deep = mk('span', { className: 'kz-omek' }), glow = mk('span', { className: 'kz-or' }), ring = mk('span', { className: 'kz-hila' });
   const sign = mk('img', { className: 'kz-shelet', src: 'a/logo-dark.svg', alt: '', width: 671, height: 212 }), door = mk('button', { type: 'button', className: 'kz-delet' }), front = mk('div', { className: 'kz-hazit' }, deep, glow, axis, wall, ring, sign, door);
   const tip = mk('p', { textContent: 'לוחצים על הדלת ונכנסים' }), fast = mk('a', { href: '#hakol', textContent: 'ישר לכל הברכות' }), foot = mk('div', { className: 'kz-foot' }, tip, fast), box = mk('div', { id: 'knisa' }, front, foot);
-  leaf.append(slice, shade); door.setAttribute('aria-label', 'לוחצים על הדלת ונכנסים לחנות מאחלים בקליק'); C.add('bahutz'); V.append(box);
+  leaf.append(slice, shade); door.setAttribute('aria-label', 'לוחצים על הדלת ונכנסים לחנות מאחלים בקליק'); if (!out) C.add('bahutz'); V.append(box);
 
   /* מה רואים מהחזית במסך הזה: השלט והדלת תמיד שלמים, הדלת באמצע וגדולה ככל שאפשר, ולמטה יש מקום לכיתוב */
   let P = null;
@@ -68,6 +68,14 @@ export async function knisa(calm, shop) {
     run(glow, [{ opacity: 1 }, { opacity: .85, offset: .35 }, { opacity: 0 }], 1250, 100, 'ease-out'); run(deep, [{ opacity: 1 }, { opacity: 0 }], M * .6, W + M * .1);
     run(o.cv, B, M, W); run(front, A, M, W).finished.then(end, () => {});
   }
+  /* יוצאים מהחנות: אותה תנועה בדיוק, הפוך. מתרחקים מהחדר, והדלת נסגרת. אחר כך עומדים בחוץ, ואפשר להיכנס שוב */
+  async function exit() {
+    const o = shop.olam, still = calm || !o?.at || !box.animate; C.add('bahutz'); lay(); if (still) { if (box.animate) await box.animate([{ opacity: 0 }, { opacity: 1 }], 420).finished.catch(() => {}); return; }
+    go = true; box.classList.add('nichnasim'); const { A, B, origin } = path(o.at), M = 1500, run = (e, k, ms, delay, easing = 'linear', direction = 'normal') => { const a = e.animate(k, { duration: ms, delay, easing, direction, fill: 'both' }); anims.push(a); return a; }; front.style.transformOrigin = origin;
+    run(o.cv, B, M, 0, 'linear', 'reverse'); run(front, A, M, 0, 'linear', 'reverse'); run(deep, [{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], M + 700, 0); run(foot, [{ opacity: 0 }, { opacity: 1 }], 400, M + 500);
+    run(shade, [{ opacity: .55 }, { opacity: 0 }], 900, M - 150, 'ease-in-out'); await run(leaf, [{ transform: `rotateY(${f.tzir === 'left' ? 83 : -83}deg)` }, { transform: 'rotateY(0deg)' }], 900, M - 150, 'cubic-bezier(.45,.05,.25,1)').finished.catch(() => {});
+    if (over) return; anims.forEach((a) => a.cancel()); anims = []; box.classList.remove('nichnasim'); go = false; dress().catch(() => {});
+  }
   door.onclick = open; box.onclick = (e) => { if (e.target === box || e.target === wall || e.target === sign || e.target === tip) open(); }; addEventListener('resize', size); addEventListener('keydown', key); addEventListener('hashchange', leave);
-  try { await dress(); box.classList.add('muchan'); } catch (e) { console.log('כניסה', e.message); end(); }
+  try { await dress(); if (over) return; if (out) { box.classList.add('muchan'); await exit(); if (out.keys) door.focus({ preventScroll: true }); } else box.classList.add('muchan'); } catch (e) { console.log('כניסה', e.message); end(); }
 }
