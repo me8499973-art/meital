@@ -5,8 +5,8 @@
 /* ⬇ להחליף תמונת חזית: שורה אחת לכל תמונה. כל המספרים הם חלקים מהתמונה (0 עד 1), לפי הסדר: שמאל, למעלה, ימין, למטה.
    delet: כנף הדלת עצמה, בלי המשקוף. shelet: השטח הריק של השלט. tzir: הצד של הצירים (left או right, הידית בצד השני). keshet: גובה הקשת שבראש הדלת, כחלק מגובה הדלת (0 = דלת ישרה) */
 export const HAZIT = {
-  wide: { src: 'a/dlt-w.webp', W: 1376, H: 768, delet: [.4446, .3616, .5567, .8633], shelet: [.13, .1224, .869, .2448], tzir: 'right', keshet: 0 },
-  tall: { src: 'a/dlt-t.webp', W: 768, H: 1376, delet: [.3416, .3786, .6641, .8217], shelet: [.01, .15, .995, .254], tzir: 'right', keshet: 0 },
+  wide: { src: 'a/dlt-w.webp?v=3', W: 1376, H: 768, delet: [.4446, .3616, .5567, .8633], shelet: [.13, .1224, .869, .2448], tzir: 'right', keshet: 0 },
+  tall: { src: 'a/dlt-t.webp?v=3', W: 768, H: 1376, delet: [.3416, .3786, .6641, .8217], shelet: [.01, .15, .995, .254], tzir: 'right', keshet: 0 },
 };
 
 const mk = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), pick = () => (innerWidth / innerHeight < .95 ? HAZIT.tall : HAZIT.wide);
