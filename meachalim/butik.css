@@ -189,3 +189,9 @@ html{overflow-y:scroll}#home:has(.shop:is(.kat,.play))>:not(.shop){display:none}
 .ways label input[type=radio]{appearance:none;flex:none;width:18px;height:18px;min-height:0;margin:0;padding:0;border:1.5px solid #6B3F1D;border-radius:50%;background:#FFFEFA}.ways label input[type=radio]:checked{border-width:5.5px}
 .ways label:has(:checked){border-color:#6B3F1D;box-shadow:inset 0 0 0 1px #6B3F1D;background:#F6EAD3}.ways label:has(:focus-visible){outline:3px solid #8A4A1C;outline-offset:3px}.ways input:focus-visible{outline:0}
 .ways span{white-space:nowrap}@media(max-width:374px){.ways>div{gap:5px;grid-template-columns:repeat(3,auto)}.ways label{font-size:16px;gap:4px;padding:4px 3px}.ways label input[type=radio]{width:15px;height:15px}}@media(forced-colors:active){.ways input:checked{background:Highlight}}
+/* מסך הצפייה: סרטון גדול, שם הברכה וכפתור אחד. כל השאר בדף ההזמנה */
+#desk :is(#hl,#sh,#kol,#itz,#fix)[hidden]{display:none!important}
+@media(max-width:599px),(max-width:899px) and (orientation:portrait){#desk #tp{align-self:center}#desk .rw{margin-top:2px}}
+/* שדה שנשאר ריק: ההסבר כתוב מתחתיו */
+.l .lo{color:#A3201F;font-weight:700;font-size:17px}.l [aria-invalid=true]{border-color:#A3201F;box-shadow:0 0 0 1px #A3201F}
+@media(min-width:900px) and (min-height:521px){#desk #buy:not([hidden]){flex-wrap:wrap;justify-content:center;gap:2px 14px;padding:10px 12px}}
